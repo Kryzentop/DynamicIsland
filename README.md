@@ -1,4 +1,8 @@
 <div align="center">
+  <img src="./assets/banner.png" alt="DynamicIsland banner" width="100%" />
+</div>
+
+<div align="center">
 
 # Dynamic Island for macOS
 
