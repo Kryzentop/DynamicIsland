@@ -1,6 +1,10 @@
 <div align="center">
   <img src="./assets/banner.png" alt="DynamicIsland banner" width="100%" />
 </div>
+<p align="center">
+  <a href="https://github.com/Kryzentop/DynamicIsland/actions/workflows/ci.yml"><img src="https://github.com/Kryzentop/DynamicIsland/actions/workflows/ci.yml/badge.svg" alt="DynamicIsland CI" /></a>
+</p>
+
 
 <div align="center">
 

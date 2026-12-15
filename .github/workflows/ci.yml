@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile DynamicIsland (Swift 6)
+        env:
+          FORCE_ADHOC: "1"
+        run: APP_OUT="$PWD/build/Dynamic Island.app" zsh build.sh
