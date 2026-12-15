@@ -49,7 +49,14 @@
 
 ## Install
 
-### Option 1 — Download Pre-Built App (Recommended)
+### Option 1 — Homebrew (Recommended)
+
+```bash
+brew tap Kryzentop/tap
+brew install --cask --no-quarantine dynamic-island
+```
+
+### Option 2 — Download Pre-Built App
 
 1. Download **`DynamicIsland-macos-arm64.zip`** from [**Releases**](https://github.com/Kryzentop/DynamicIsland/releases/latest).
 2. Unzip and move `Dynamic Island.app` into `/Applications` or `~/Applications`.
@@ -59,7 +66,7 @@
    open "/Applications/Dynamic Island.app"
    ```
 
-### Option 2 — Build from Source (No Xcode Project Needed)
+### Option 3 — Build from Source (No Xcode Project Needed)
 
 Requires **macOS 14.2+ (Apple Silicon)** and Xcode Command Line Tools (`swiftc` / Swift 6).
 
