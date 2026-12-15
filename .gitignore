@@ -1,0 +1,4 @@
+build/
+*.dylib
+*.app
+.DS_Store
