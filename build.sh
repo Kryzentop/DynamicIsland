@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -e
-SRC="$HOME/DynamicIsland"
-APP="$HOME/Applications/Dynamic Island.app"
+SRC="$(cd "$(dirname "$0")" && pwd)"
+APP="${APP_OUT:-$HOME/Applications/Dynamic Island.app}"
 EXE="DynamicIsland"
 
 echo "[1/4] Compiling…"
@@ -46,7 +46,7 @@ echo "[3/4] Ad-hoc code signing…"
 # Stable local identity (created once in the login keychain) so macOS keeps permissions
 # (audio capture, accessibility) across rebuilds; falls back to ad-hoc if missing.
 IDENTITY="Dynamic Island Local Signing"
-if security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then SIGN="$IDENTITY"; else SIGN="-"; fi
+if [ -z "${FORCE_ADHOC:-}" ] && security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then SIGN="$IDENTITY"; else SIGN="-"; fi
 codesign --force --deep --sign "$SIGN" "$APP" 2>&1 | tail -2 || true
 
 echo "[4/4] Done:"
