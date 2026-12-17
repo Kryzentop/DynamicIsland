@@ -1,6 +1,8 @@
 #!/bin/zsh
 set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
+# Version shown in the app and compared by the updater. Releases pass it from the tag (v2.2.0 → 2.2.0).
+VERSION="${VERSION:-2.2.0}"
 APP="${APP_OUT:-$HOME/Applications/Dynamic Island.app}"
 EXE="DynamicIsland"
 
@@ -8,7 +10,7 @@ echo "[1/4] Compiling…"
 mkdir -p "$SRC/build"
 xcrun swiftc -O \
   -o "$SRC/build/$EXE" \
-  "$SRC/main.swift" "$SRC/AudioMeter.swift" "$SRC/LockScreenPlayer.swift" "$SRC/SystemHUD.swift" "$SRC/Shelf.swift" "$SRC/Monitors.swift" "$SRC/Settings.swift" "$SRC/FocusTimer.swift" "$SRC/Lyrics.swift" "$SRC/Snapshots.swift" \
+  "$SRC/main.swift" "$SRC/AudioMeter.swift" "$SRC/LockScreenPlayer.swift" "$SRC/SystemHUD.swift" "$SRC/Shelf.swift" "$SRC/Monitors.swift" "$SRC/Settings.swift" "$SRC/FocusTimer.swift" "$SRC/Lyrics.swift" "$SRC/Snapshots.swift" "$SRC/Updater.swift" \
   -framework AppKit -framework SwiftUI -framework CoreAudio -framework Accelerate -framework AVKit -framework IOKit -framework CoreMediaIO \
   -target arm64-apple-macos14.2
 xcrun clang -dynamiclib -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=13.0 \
@@ -32,8 +34,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>$EXE</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0.0</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>14.2</string>
   <key>LSUIElement</key><true/>
   <key>NSAudioCaptureUsageDescription</key>

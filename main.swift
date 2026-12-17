@@ -962,6 +962,10 @@ struct IslandInteractions: ViewModifier {
                     return true
                 }
                 .contextMenu {
+                    if let rel = Updater.shared.available {
+                        Button("Mettre à jour vers \(rel.version) et redémarrer") { Updater.shared.install() }
+                        Divider()
+                    }
                     Button("Réglages…") { (NSApp.delegate as? AppDelegate)?.openSettings() }
                     Button("Aperçu écran verrouillé") { (NSApp.delegate as? AppDelegate)?.lockScreen?.preview() }
                     Divider()
@@ -1555,6 +1559,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         installMouseMonitors()
         updateStatusItem()
         startExtras()
+        Updater.shared.start()
+        Updater.shared.$available.receive(on: RunLoop.main).sink { [weak self] _ in self?.refreshUpdateMenuItem() }.store(in: &bag)
+        if Updater.shared.updatedFrom != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.openSettings() }
+        }
         model.onFileDragEnter = { [weak self] in self?.beginFileDrag() }
         // Debug hook: applies a theme, or exports/imports settings to/from a path ("export:/x.json", "import:/x.json").
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.prefs"),
@@ -1813,7 +1822,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(quit)
         item.menu = menu
         statusItem = item
+        refreshUpdateMenuItem()
     }
+
+    /// "Mettre à jour vers x.y.z…" at the top of the menu-bar menu while an update is available.
+    func refreshUpdateMenuItem() {
+        guard let menu = statusItem?.menu else { return }
+        while let old = menu.item(withTag: 4242) { menu.removeItem(old) }
+        guard let rel = Updater.shared.available else { return }
+        let up = NSMenuItem(title: "Mettre à jour vers \(rel.version) et redémarrer", action: #selector(installUpdate), keyEquivalent: "")
+        up.target = self
+        up.tag = 4242
+        up.image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: nil)
+        let sep = NSMenuItem.separator()
+        sep.tag = 4242
+        menu.insertItem(up, at: 2)
+        menu.insertItem(sep, at: 3)
+    }
+
+    @objc func installUpdate() { Updater.shared.install() }
 
     @objc func openSettings() {
         if settingsWindow == nil {

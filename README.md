@@ -91,7 +91,7 @@ curl -fsSL https://raw.githubusercontent.com/Kryzentop/DynamicIsland/main/instal
 That's it: it downloads the app, puts **Dynamic Island** in your Applications folder and opens it. No Xcode, no Gatekeeper warning.
 
 - It uses the ready-made app from the latest [release](https://github.com/Kryzentop/DynamicIsland/releases/latest) when there is one; otherwise it builds the app from the source (about a minute — macOS may first offer to install Apple's free command line tools: click **Install**, the script waits).
-- **Update:** run the same command again.
+- **Update:** when a new version is out, a **Mettre à jour** button appears in Settings (and in the island's right-click menu and the menu-bar icon): one click downloads it, replaces the app and restarts it. The app checks GitHub's public release page at launch and every 6 hours — nothing about you or your Mac is sent — and you can turn that off in Settings → Général. Running the install command again also updates.
 - **Uninstall** (your settings are kept; add `--purge` to erase them too):
   ```bash
   curl -fsSL https://raw.githubusercontent.com/Kryzentop/DynamicIsland/main/install.sh | bash -s -- --uninstall
@@ -156,6 +156,7 @@ Publishing a release on GitHub (**Releases → Draft a new release → Publish**
 | `FocusTimer.swift` | Native Focus / Pomodoro timer tab & live notch countdown wing |
 | `Lyrics.swift` | Time-synced lyrics (LRCLIB) for the lock screen |
 | `Snapshots.swift` | Renders the README images |
+| `Updater.swift` | In-app updates from GitHub releases (check, download, swap, restart) |
 | `install.sh` | One-command installer (release download or source build) |
 | `Settings.swift` | Settings window, live preview, themes, export / import |
 | `build.sh` | Single-command `swiftc` + `clang` compiler & `.app` bundler |

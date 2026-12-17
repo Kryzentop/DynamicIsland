@@ -206,7 +206,9 @@ struct SettingsView: View {
                 .padding(.horizontal, 8)
                 .padding(.bottom, 14)
             }
+            UpdateBanner()
         }
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: Updater.shared.available)
         .frame(width: 228)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(sidebarBackground)
@@ -538,6 +540,7 @@ struct SettingsPageView: View {
             }
             .padding(.vertical, 4)
         }
+        UpdateSection()
         Section {
             Toggle("Ouvrir au démarrage du Mac", isOn: $launchAtLogin)
                 .onChange(of: launchAtLogin) { on in
