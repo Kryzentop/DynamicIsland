@@ -1,48 +1,116 @@
-# Dynamic Island pour Mac
+<div align="center">
+  <img src="./assets/banner.png" alt="DynamicIsland banner" width="100%" />
+</div>
+<p align="center">
+  <a href="https://github.com/Kryzentop/DynamicIsland/actions/workflows/ci.yml"><img src="https://github.com/Kryzentop/DynamicIsland/actions/workflows/ci.yml/badge.svg" alt="DynamicIsland CI" /></a>
+</p>
 
-Une « Dynamic Island » native pour les MacBook à encoche, écrite en Swift (SwiftUI + AppKit), sans Xcode project : un simple script de build.
 
-## Fonctions
+<div align="center">
 
-- **Musique** : morceau en cours de n'importe quelle app (Music, Spotify, navigateurs…), pochette, couleur d'accent tirée de la pochette, barre de progression, contrôles.
-- **Égaliseur réactif** : les barres suivent le vrai son (tap audio Core Audio + FFT).
-- **Écran verrouillé** : lecteur en Liquid Glass avec pochette, au-dessus de la photo de profil.
-- **Volume et luminosité** : affichés dans l'île à la place du carré de macOS (⌥⇧ pour un réglage fin).
-- **Batterie** : animation de recharge et alerte batterie faible.
-- **Étagère à fichiers** : glisse un fichier ou dossier vers l'encoche (depuis le Finder, le Dock…), garde-le sous la main, envoie-le par AirDrop.
-- **Presse-papiers** : historique des 12 derniers copiés (en mémoire seulement, mots de passe ignorés).
-- **Micro et caméra** : point orange / vert et nom de l'app quand ils sont utilisés.
-- **AirPods** : animation à la connexion avec la batterie de chaque écouteur et du boîtier.
-- **Discrétion** : se cache en plein écran, option pour être invisible dans les captures d'écran.
-- **Réglages** façon Réglages Système (clic droit sur l'île → Réglages…) : 17 pages, aperçu en direct de l'île, une trentaine d'options (couleurs, contour, ombre, tailles, disposition, égaliseur, volume…), 6 thèmes (Apple, Minimal, Néon, Grand, Compact, Rebond), export / import des réglages en JSON.
+# Dynamic Island for macOS
 
-## Compiler
+**A 100% native, free, open-source Dynamic Island for notched MacBooks — written in pure Swift (`SwiftUI` + `AppKit` + `Core Audio` + `Objective-C`) with zero Xcode project and zero dependencies.**
 
-Nécessite macOS 14.2+ et Xcode (Swift 6).
+[![macOS 14.2+](https://img.shields.io/badge/macOS-14.2%2B%20Apple%20Silicon-161b22?style=flat-square&logo=apple&logoColor=e6edf3)](https://github.com/Kryzentop/DynamicIsland/releases/latest)
+[![Swift 6](https://img.shields.io/badge/Swift-6-161b22?style=flat-square&logo=swift&logoColor=F05138)](https://swift.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-161b22?style=flat-square)](./LICENSE)
+[![Download Release](https://img.shields.io/badge/Download-v1.0.0-238636?style=flat-square&logo=github&logoColor=white)](https://github.com/Kryzentop/DynamicIsland/releases/latest)
+
+</div>
+
+<!-- TIP: Drag & drop a 10-second macOS screen recording (.mp4/.mov) right here in GitHub's README editor for instant autoplay preview! -->
+
+---
+
+## Why Dynamic Island?
+
+| Feature | **DynamicIsland (This Repo)** | Paid Notch Apps ($10–$20 / sub) |
+| :--- | :---: | :---: |
+| **Price & License** | **Free & Open Source (MIT)** | Paid / Subscription |
+| **Engine** | Pure Swift + AppKit + Core Audio | Often heavy / closed-source |
+| **Real-time FFT Audio Equalizer** | Native Core Audio tap + Accelerate FFT | Fake animation or none |
+| **Lock Screen Liquid Glass Player** | Built-in | Rarely supported |
+| **AirDrop File Shelf & Clipboard** | Built-in (memory-only, ignores passwords) | Paywalled |
+| **Telemetry / Tracking** | **Zero (100% local)** | Varies |
+
+---
+
+## Features
+
+- **Universal Now Playing** — Works with Apple Music, Spotify, browsers, and any media app via a lightweight Objective-C MediaRemote bridge. Displays album artwork, adaptive accent color extracted from the cover, scrubber bar, and playback controls.
+- **Reactive Audio Equalizer** — Live spectrum bars driven by real system audio (`Core Audio` process tap + `Accelerate` FFT — not fake randomized animations).
+- **Liquid Glass Lock Screen Player** — Sleek frosted media player with album art right above your macOS lock-screen profile avatar.
+- **Volume & Brightness HUD** — Replaces the default macOS square HUD directly inside the notch (supports `⌥⇧` fine-grained quarter-step adjustments).
+- **Battery & Charging** — Smooth charging animation and low-battery indicator.
+- **AirDrop File Shelf** — Drag any file or folder from Finder or the Dock straight onto the notch to hold it temporarily or send it via AirDrop.
+- **Privacy-First Clipboard History** — Stores the last 12 copied items strictly in RAM (never written to disk; concealed/password manager items automatically ignored).
+- **Mic & Camera Privacy Pill** — Live orange/green indicator showing which app is actively using your microphone or camera.
+- **AirPods Popup** — Native connection animation showing battery levels for left/right earbuds and charging case.
+- **Stealth & Customization** — Automatically hides in fullscreen apps, optional invisibility in screenshots/recordings, and a full Settings window (right-click the island → *Réglages…*).
+- **Deep Customization** — System Settings–style window with 17 pages and a live preview of the island: island, outline and shadow colors, artwork and text sizes, compact layout, equalizer bars (count, width, color), volume HUD style, durations and more. 6 one-click themes (Apple, Minimal, Neon, Big, Compact, Bouncy) plus JSON export / import of all settings.
+
+---
+
+## Install
+
+### Option 1 — Homebrew (Recommended)
 
 ```bash
+brew tap Kryzentop/tap
+brew install --cask --no-quarantine dynamic-island
+```
+
+### Option 2 — Download Pre-Built App
+
+1. Download **`DynamicIsland-macos-arm64.zip`** from [**Releases**](https://github.com/Kryzentop/DynamicIsland/releases/latest).
+2. Unzip and move `Dynamic Island.app` into `/Applications` or `~/Applications`.
+3. Because the release is ad-hoc signed (no paid Apple Developer notarization), clear Gatekeeper quarantine once:
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/Dynamic Island.app"
+   open "/Applications/Dynamic Island.app"
+   ```
+
+### Option 3 — Build from Source (No Xcode Project Needed)
+
+Requires **macOS 14.2+ (Apple Silicon)** and Xcode Command Line Tools (`swiftc` / Swift 6).
+
+```bash
+git clone https://github.com/Kryzentop/DynamicIsland.git
+cd DynamicIsland
 zsh build.sh
 open ~/Applications/"Dynamic Island.app"
 ```
 
-Le script compile l'app dans `~/Applications/Dynamic Island.app`. S'il trouve dans le trousseau un certificat de signature nommé « Dynamic Island Local Signing », il l'utilise pour que macOS garde les autorisations entre deux compilations ; sinon il signe en ad hoc.
+The build script compiles everything into `~/Applications/Dynamic Island.app`. If a local keychain signing certificate named `Dynamic Island Local Signing` exists, `build.sh` reuses it so macOS preserves permissions across rebuilds; otherwise it falls back to ad-hoc signing.
 
-## Autorisations demandées
+---
 
-- **Enregistrement audio** : pour l'égaliseur réactif.
-- **Accessibilité** : pour remplacer l'affichage du volume et de la luminosité.
+## Permissions
 
-## Fichiers
+- **System Audio Recording** — Required for the live Core Audio FFT equalizer.
+- **Accessibility** — Required to intercept and replace the system Volume & Brightness HUD.
 
-| Fichier | Rôle |
-| --- | --- |
-| `main.swift` | App, île, réglages |
-| `NowPlayingBridge.m` | Lecture « À l'écoute » universelle |
-| `AudioMeter.swift` | Égaliseur réactif |
-| `LockScreenPlayer.swift` | Lecteur de l'écran verrouillé |
-| `SystemHUD.swift` | Volume, luminosité, batterie, discrétion |
-| `Shelf.swift` | Étagère à fichiers et AirDrop |
-| `Monitors.swift` | Micro/caméra, presse-papiers, AirPods |
-| `Settings.swift` | Fenêtre de réglages, aperçu, thèmes |
+---
 
-Utilise des API privées de macOS (MediaRemote, SkyLight, DisplayServices) : l'app n'est pas faite pour le Mac App Store.
+## Architecture
+
+| File | Responsibility |
+| :--- | :--- |
+| `main.swift` | Application lifecycle, Dynamic Island views, animations, preferences |
+| `NowPlayingBridge.m` | Objective-C dynamic library bridging macOS universal Now Playing |
+| `AudioMeter.swift` | Real-time Core Audio tap & `Accelerate` FFT spectrum analyzer |
+| `LockScreenPlayer.swift` | Liquid Glass lock-screen media controller |
+| `SystemHUD.swift` | Volume, brightness, battery, fullscreen & screen-capture stealth |
+| `Shelf.swift` | Drag-and-drop file shelf & AirDrop integration |
+| `Monitors.swift` | Mic/camera usage monitor, in-memory clipboard history, AirPods battery |
+| `Settings.swift` | Settings window, live preview, themes, export / import |
+| `build.sh` | Single-command `swiftc` + `clang` compiler & `.app` bundler |
+
+> **Note:** Uses private macOS frameworks (`MediaRemote`, `SkyLight`, `DisplayServices`) for deep system integration and is therefore distributed directly via GitHub Releases rather than the Mac App Store.
+
+---
+
+## License
+
+MIT © [Edgar (Kryzentop)](https://github.com/Kryzentop)
