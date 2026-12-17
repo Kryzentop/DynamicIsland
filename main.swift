@@ -26,6 +26,7 @@ final class Prefs: ObservableObject {
         "hideFullscreen": true, "fullscreenOnlyMedia": false, "hideFromCapture": false,
         "shelfEnabled": true, "shelfOpenOnDrag": true,
         "privacyEnabled": true, "clipboardEnabled": true, "airpodsEnabled": true,
+        "islandColor": "#000000", "outlineColor": "#FFFFFF", "outlineWidth": 1.0, "outlineOpacity": 0.14, "shadowRadius": 18.0, "shadowOpacity": 0.55, "closedRadius": 11.0, "artworkSize": 58.0, "artworkCorner": 14.0, "compactArtworkCorner": 6.0, "titleSize": 15.0, "artistSize": 13.0, "controlsScale": 1.0, "compactLayout": "artLeft", "eqBarCount": 4.0, "eqBarWidth": 3.0, "eqColorMode": "accent", "eqCustomColor": "#FFFFFF", "defaultTab": "music", "hudStyle": "bar", "hudDuration": 1.6, "hudSteps": 16.0, "hudColorMode": "white", "batteryInHeader": true, "chargeDuration": 3.2, "clipboardLimit": 12.0, "privacyDotPersistent": true, "airpodsDuration": 4.5, "lockShowArtwork": true, "lockShowWave": true,
     ]
 
     @Published var screenChoice = "notch" { didSet { d.set(screenChoice, forKey: "screenChoice") } }
@@ -74,6 +75,36 @@ final class Prefs: ObservableObject {
     @Published var privacyEnabled = true { didSet { d.set(privacyEnabled, forKey: "privacyEnabled") } }
     @Published var clipboardEnabled = true { didSet { d.set(clipboardEnabled, forKey: "clipboardEnabled") } }
     @Published var airpodsEnabled = true { didSet { d.set(airpodsEnabled, forKey: "airpodsEnabled") } }
+    @Published var islandColor = "#000000" { didSet { d.set(islandColor, forKey: "islandColor") } }
+    @Published var outlineColor = "#FFFFFF" { didSet { d.set(outlineColor, forKey: "outlineColor") } }
+    @Published var outlineWidth = 1.0 { didSet { d.set(outlineWidth, forKey: "outlineWidth") } }
+    @Published var outlineOpacity = 0.14 { didSet { d.set(outlineOpacity, forKey: "outlineOpacity") } }
+    @Published var shadowRadius = 18.0 { didSet { d.set(shadowRadius, forKey: "shadowRadius") } }
+    @Published var shadowOpacity = 0.55 { didSet { d.set(shadowOpacity, forKey: "shadowOpacity") } }
+    @Published var closedRadius = 11.0 { didSet { d.set(closedRadius, forKey: "closedRadius") } }
+    @Published var artworkSize = 58.0 { didSet { d.set(artworkSize, forKey: "artworkSize") } }
+    @Published var artworkCorner = 14.0 { didSet { d.set(artworkCorner, forKey: "artworkCorner") } }
+    @Published var compactArtworkCorner = 6.0 { didSet { d.set(compactArtworkCorner, forKey: "compactArtworkCorner") } }
+    @Published var titleSize = 15.0 { didSet { d.set(titleSize, forKey: "titleSize") } }
+    @Published var artistSize = 13.0 { didSet { d.set(artistSize, forKey: "artistSize") } }
+    @Published var controlsScale = 1.0 { didSet { d.set(controlsScale, forKey: "controlsScale") } }
+    @Published var compactLayout = "artLeft" { didSet { d.set(compactLayout, forKey: "compactLayout") } }
+    @Published var eqBarCount = 4.0 { didSet { d.set(eqBarCount, forKey: "eqBarCount") } }
+    @Published var eqBarWidth = 3.0 { didSet { d.set(eqBarWidth, forKey: "eqBarWidth") } }
+    @Published var eqColorMode = "accent" { didSet { d.set(eqColorMode, forKey: "eqColorMode") } }
+    @Published var eqCustomColor = "#FFFFFF" { didSet { d.set(eqCustomColor, forKey: "eqCustomColor") } }
+    @Published var defaultTab = "music" { didSet { d.set(defaultTab, forKey: "defaultTab") } }
+    @Published var hudStyle = "bar" { didSet { d.set(hudStyle, forKey: "hudStyle") } }
+    @Published var hudDuration = 1.6 { didSet { d.set(hudDuration, forKey: "hudDuration") } }
+    @Published var hudSteps = 16.0 { didSet { d.set(hudSteps, forKey: "hudSteps") } }
+    @Published var hudColorMode = "white" { didSet { d.set(hudColorMode, forKey: "hudColorMode") } }
+    @Published var batteryInHeader = true { didSet { d.set(batteryInHeader, forKey: "batteryInHeader") } }
+    @Published var chargeDuration = 3.2 { didSet { d.set(chargeDuration, forKey: "chargeDuration") } }
+    @Published var clipboardLimit = 12.0 { didSet { d.set(clipboardLimit, forKey: "clipboardLimit") } }
+    @Published var privacyDotPersistent = true { didSet { d.set(privacyDotPersistent, forKey: "privacyDotPersistent") } }
+    @Published var airpodsDuration = 4.5 { didSet { d.set(airpodsDuration, forKey: "airpodsDuration") } }
+    @Published var lockShowArtwork = true { didSet { d.set(lockShowArtwork, forKey: "lockShowArtwork") } }
+    @Published var lockShowWave = true { didSet { d.set(lockShowWave, forKey: "lockShowWave") } }
 
     init() {
         d.register(defaults: Self.defaults)
@@ -131,11 +162,99 @@ final class Prefs: ObservableObject {
         privacyEnabled = d.bool(forKey: "privacyEnabled")
         clipboardEnabled = d.bool(forKey: "clipboardEnabled")
         airpodsEnabled = d.bool(forKey: "airpodsEnabled")
+        islandColor = d.string(forKey: "islandColor") ?? "#000000"
+        outlineColor = d.string(forKey: "outlineColor") ?? "#FFFFFF"
+        outlineWidth = d.double(forKey: "outlineWidth")
+        outlineOpacity = d.double(forKey: "outlineOpacity")
+        shadowRadius = d.double(forKey: "shadowRadius")
+        shadowOpacity = d.double(forKey: "shadowOpacity")
+        closedRadius = d.double(forKey: "closedRadius")
+        artworkSize = d.double(forKey: "artworkSize")
+        artworkCorner = d.double(forKey: "artworkCorner")
+        compactArtworkCorner = d.double(forKey: "compactArtworkCorner")
+        titleSize = d.double(forKey: "titleSize")
+        artistSize = d.double(forKey: "artistSize")
+        controlsScale = d.double(forKey: "controlsScale")
+        compactLayout = d.string(forKey: "compactLayout") ?? "artLeft"
+        eqBarCount = d.double(forKey: "eqBarCount")
+        eqBarWidth = d.double(forKey: "eqBarWidth")
+        eqColorMode = d.string(forKey: "eqColorMode") ?? "accent"
+        eqCustomColor = d.string(forKey: "eqCustomColor") ?? "#FFFFFF"
+        defaultTab = d.string(forKey: "defaultTab") ?? "music"
+        hudStyle = d.string(forKey: "hudStyle") ?? "bar"
+        hudDuration = d.double(forKey: "hudDuration")
+        hudSteps = d.double(forKey: "hudSteps")
+        hudColorMode = d.string(forKey: "hudColorMode") ?? "white"
+        batteryInHeader = d.bool(forKey: "batteryInHeader")
+        chargeDuration = d.double(forKey: "chargeDuration")
+        clipboardLimit = d.double(forKey: "clipboardLimit")
+        privacyDotPersistent = d.bool(forKey: "privacyDotPersistent")
+        airpodsDuration = d.double(forKey: "airpodsDuration")
+        lockShowArtwork = d.bool(forKey: "lockShowArtwork")
+        lockShowWave = d.bool(forKey: "lockShowWave")
     }
 
     func resetAll() {
         for k in Self.defaults.keys { d.removeObject(forKey: k) }
         load()
+    }
+
+    /// Puts only these settings back to their default value.
+    func reset(_ keys: [String]) {
+        for k in keys where Self.defaults[k] != nil { d.removeObject(forKey: k) }
+        load()
+    }
+
+    /// Keys that make up the look of the island (what a theme changes).
+    static let lookKeys = ["expandedWidth", "expandedHeight", "cornerRadius", "closedRadius", "liveExtraWidth",
+        "shadow", "shadowRadius", "shadowOpacity", "outline", "outlineColor", "outlineWidth", "outlineOpacity",
+        "islandColor", "accentMode", "customAccent", "eqStyle", "eqBarCount", "eqBarWidth", "eqColorMode", "eqCustomColor",
+        "artworkSize", "artworkCorner", "compactArtworkCorner", "titleSize", "artistSize", "controlsScale",
+        "compactLayout", "showSourceIcon", "showTimes", "springResponse", "springDamping", "blurTransitions"]
+
+    static let themes: [(id: String, name: String, symbol: String, values: [String: Any])] = [
+        ("apple", "Apple", "apple.logo", [:]),
+        ("minimal", "Minimal", "minus", ["compactLayout": "eqOnly", "showSourceIcon": false, "showTimes": false,
+            "shadow": false, "eqBarCount": 3.0, "artworkSize": 48.0, "expandedHeight": 130.0, "titleSize": 14.0]),
+        ("neon", "Néon", "sparkles", ["outline": true, "outlineColor": "#FF2D95", "outlineWidth": 1.5, "outlineOpacity": 0.85,
+            "shadowRadius": 26.0, "shadowOpacity": 0.7, "accentMode": "custom", "customAccent": "#FF2D95",
+            "eqColorMode": "custom", "eqCustomColor": "#FF2D95", "eqBarCount": 5.0]),
+        ("big", "Grand", "arrow.up.left.and.arrow.down.right", ["expandedWidth": 520.0, "expandedHeight": 172.0,
+            "artworkSize": 74.0, "artworkCorner": 18.0, "titleSize": 17.0, "artistSize": 14.0, "controlsScale": 1.2,
+            "cornerRadius": 40.0, "liveExtraWidth": 110.0]),
+        ("compact", "Compact", "arrow.down.right.and.arrow.up.left", ["expandedWidth": 360.0, "expandedHeight": 130.0,
+            "artworkSize": 46.0, "artworkCorner": 11.0, "titleSize": 13.0, "artistSize": 11.5, "controlsScale": 0.9,
+            "cornerRadius": 26.0, "liveExtraWidth": 64.0]),
+        ("bouncy", "Rebond", "figure.jumprope", ["springResponse": 0.45, "springDamping": 0.58, "eqBarCount": 5.0,
+            "eqBarWidth": 3.5]),
+    ]
+
+    func applyTheme(_ id: String) {
+        guard let th = Self.themes.first(where: { $0.id == id }) else { return }
+        for k in Self.lookKeys { d.removeObject(forKey: k) }
+        for (k, v) in th.values { d.set(v, forKey: k) }
+        load()
+    }
+
+    /// All settings as JSON, to back them up or share them.
+    func exportData() -> Data? {
+        var out: [String: Any] = [:]
+        for k in Self.defaults.keys { if let v = d.object(forKey: k) { out[k] = v } }
+        return try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    @discardableResult
+    func importData(_ data: Data) -> Int {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return 0 }
+        var n = 0
+        for (k, v) in obj {
+            // Only accept known settings, with a value of the same kind as the default.
+            guard let def = Self.defaults[k] else { continue }
+            let ok = (def is String && v is String) || (!(def is String) && v is NSNumber)
+            if ok { d.set(v, forKey: k); n += 1 }
+        }
+        load()
+        return n
     }
 
     var spring: Animation { .spring(response: springResponse, dampingFraction: springDamping) }
@@ -574,7 +693,7 @@ final class IslandModel: ObservableObject {
     var showingClipboard: Bool { prefs.clipboardEnabled && tab == "clipboard" && !showingShelf }
     var privacy: PrivacyMonitor { .shared }
     var airpods: AirPodsMonitor { .shared }
-    var privacyDot: Bool { prefs.privacyEnabled && privacy.inUse }
+    var privacyDot: Bool { prefs.privacyEnabled && prefs.privacyDotPersistent && privacy.inUse }
     /// Short-lived system activity shown in the closed island (volume/brightness, charging…).
     var activity: String? {
         if presented { return nil }
@@ -598,7 +717,7 @@ final class IslandModel: ObservableObject {
             return .init(bodyWidth: max(w + 150, 370), height: h + 60, ear: 10, bottomRadius: 24)
         }
         if let a = activity {
-            return .init(bodyWidth: w + 2 * wingWidth(a), height: h, ear: 6, bottomRadius: 11)
+            return .init(bodyWidth: w + 2 * wingWidth(a), height: h, ear: 6, bottomRadius: prefs.closedRadius)
         }
         if presented {
             if np.hasTrack {
@@ -607,9 +726,9 @@ final class IslandModel: ObservableObject {
             }
             return .init(bodyWidth: max(w + 100, 340), height: h + 62, ear: 12, bottomRadius: min(prefs.cornerRadius, 26))
         }
-        if live { return .init(bodyWidth: w + prefs.liveExtraWidth + (privacyDot ? 16 : 0), height: h, ear: 6, bottomRadius: 11) }
-        if privacyDot { return .init(bodyWidth: w + 40, height: h, ear: 6, bottomRadius: 11) }
-        return .init(bodyWidth: w, height: h, ear: 6, bottomRadius: 11)
+        if live { return .init(bodyWidth: w + prefs.liveExtraWidth + (privacyDot ? 16 : 0), height: h, ear: 6, bottomRadius: prefs.closedRadius) }
+        if privacyDot { return .init(bodyWidth: w + 40, height: h, ear: 6, bottomRadius: prefs.closedRadius) }
+        return .init(bodyWidth: w, height: h, ear: 6, bottomRadius: prefs.closedRadius)
     }
 
     /// Debounced hover: quick to open, slower to close (delays from Settings).
@@ -620,7 +739,10 @@ final class IslandModel: ObservableObject {
         if h && prefs.openMode != "hover" { return }
         let w = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
-            if h { self.open() } else if self.expanded && !self.fileDragActive { self.expanded = false; self.tab = "music" }
+            if h { self.open() } else if self.expanded && !self.fileDragActive {
+                self.expanded = false
+                if self.prefs.defaultTab != "last" { self.tab = self.prefs.defaultTab }
+            }
         }
         work = w
         DispatchQueue.main.asyncAfter(deadline: .now() + (h ? prefs.openDelay : prefs.closeDelay), execute: w)
@@ -639,7 +761,10 @@ final class IslandModel: ObservableObject {
     }
 
     /// Width of each side "wing" next to the notch for a closed-island activity.
-    func wingWidth(_ a: String) -> CGFloat { a == "hud" ? 96 : 118 }
+    func wingWidth(_ a: String) -> CGFloat {
+        if a == "hud" { return prefs.hudStyle == "barPercent" ? 124 : (prefs.hudStyle == "percent" ? 80 : 96) }
+        return 118
+    }
     var notchWidth: CGFloat { max(80, metrics.width + prefs.notchWidthOffset) }
 
     /// Opens straight on the shelf (file dragged onto the notch).
@@ -683,16 +808,25 @@ struct EQBars: View {
     var height: CGFloat
     var color: Color
     var reactive: Bool = true
+    var count: Int = 4
+    var barWidth: CGFloat = 3
     @ObservedObject private var meter = AudioMeter.shared
-    private let freq: [Double] = [2.3, 3.4, 2.8, 3.9]
-    private let phase: [Double] = [0, 1.3, 2.2, 0.6]
+    private let freq: [Double] = [2.3, 3.4, 2.8, 3.9, 3.1, 2.6]
+    private let phase: [Double] = [0, 1.3, 2.2, 0.6, 1.8, 2.7]
+    private var n: Int { min(6, max(2, count)) }
+    /// More bars than audio bands: neighbouring bars share a band, slightly damped.
+    private func level(_ i: Int) -> CGFloat {
+        let band = n <= 4 ? i : [0, 1, 1, 2, 3, 3][i]
+        let damp: CGFloat = (n > 4 && [2, 5].contains(i)) ? 0.8 : 1
+        return CGFloat(meter.levels[min(3, band)]) * damp
+    }
 
     var body: some View {
         if reactive && playing && meter.active {
-            HStack(alignment: .center, spacing: 2.2) {
-                ForEach(0..<4, id: \.self) { i in
+            HStack(alignment: .center, spacing: barWidth * 0.75) {
+                ForEach(0..<n, id: \.self) { i in
                     Capsule().fill(color)
-                        .frame(width: 3, height: max(3, height * (0.18 + 0.82 * meter.levels[i])))
+                        .frame(width: barWidth, height: max(barWidth, height * (0.18 + 0.82 * level(i))))
                 }
             }
             .frame(height: height)
@@ -705,10 +839,10 @@ struct EQBars: View {
     private var synthetic: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing)) { ctx in
             let t = ctx.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 2.2) {
-                ForEach(0..<4, id: \.self) { i in
+            HStack(alignment: .center, spacing: barWidth * 0.75) {
+                ForEach(0..<n, id: \.self) { i in
                     let v = playing ? 0.3 + 0.7 * abs(sin(t * freq[i] + phase[i])) : 0.28
-                    Capsule().fill(color).frame(width: 3, height: max(3, height * CGFloat(v)))
+                    Capsule().fill(color).frame(width: barWidth, height: max(barWidth, height * CGFloat(v)))
                 }
             }
             .frame(height: height)
@@ -747,6 +881,17 @@ struct IslandView: View {
     private var accent: Color {
         p.accentMode == "custom" ? Color(hex: p.customAccent) : (np.artAccent ?? Color(hex: "#FF4569"))
     }
+    private var eqColor: Color {
+        switch p.eqColorMode {
+        case "white": return .white
+        case "custom": return Color(hex: p.eqCustomColor)
+        default: return accent
+        }
+    }
+    private func eqBars(_ height: CGFloat) -> some View {
+        EQBars(playing: np.isPlaying, height: height, color: eqColor, reactive: p.eqStyle == "audio",
+               count: Int(p.eqBarCount), barWidth: p.eqBarWidth)
+    }
     private var transition: AnyTransition {
         p.blurTransitions ? .modifier(active: BlurFade(hidden: true), identity: BlurFade(hidden: false)) : .opacity
     }
@@ -759,13 +904,14 @@ struct IslandView: View {
         let g = model.geometry
         ZStack(alignment: .top) {
             NotchShape(ear: g.ear, bottomRadius: g.bottomRadius)
-                .fill(Color.black)
+                .fill(Color(hex: p.islandColor))
                 .overlay(
                     NotchShape(ear: g.ear, bottomRadius: g.bottomRadius)
-                        .stroke(Color.white.opacity(p.outline && model.presented ? 0.14 : 0), lineWidth: 1)
+                        .stroke(Color(hex: p.outlineColor).opacity(p.outline && model.presented ? p.outlineOpacity : 0),
+                                lineWidth: p.outlineWidth)
                 )
                 .frame(width: g.totalWidth, height: g.height)
-                .shadow(color: .black.opacity(p.shadow && model.presented ? 0.55 : 0), radius: 18, y: 10)
+                .shadow(color: .black.opacity(p.shadow && model.presented ? p.shadowOpacity : 0), radius: p.shadowRadius, y: 10)
                 .onTapGesture {
                     if p.openMode == "click" && !model.presented { model.open() }
                 }
@@ -820,15 +966,12 @@ struct IslandView: View {
                 .transition(transition)
         } else if model.live {
             HStack {
-                Artwork(image: np.artwork, accent: accent)
-                    .frame(width: notchH - 12, height: notchH - 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                if p.compactLayout == "artRight" { compactEQ(notchH) } else if p.compactLayout != "eqOnly" { compactArt(notchH) }
                 Spacer()
-                if p.eqStyle != "none" {
-                    EQBars(playing: np.isPlaying, height: notchH * 0.42, color: accent, reactive: p.eqStyle == "audio")
-                } else if !np.isPlaying {
-                    Image(systemName: "pause.fill").font(.system(size: 10, weight: .bold)).foregroundColor(accent)
-                }
+                if p.compactLayout == "artRight" { compactArt(notchH) }
+                else if p.compactLayout == "eqOnly" { compactEQ(notchH) }
+                else if p.compactLayout == "artOnly" { if !np.isPlaying { pauseGlyph } }
+                else { compactEQ(notchH) }
                 if model.privacyDot { PrivacyDots(mic: privacy.micInUse, cam: privacy.camInUse) }
             }
             .padding(.horizontal, 12)
@@ -843,6 +986,18 @@ struct IslandView: View {
             .frame(height: notchH)
             .transition(.opacity)
         }
+    }
+
+    private func compactArt(_ notchH: CGFloat) -> some View {
+        Artwork(image: np.artwork, accent: accent)
+            .frame(width: notchH - 12, height: notchH - 12)
+            .clipShape(RoundedRectangle(cornerRadius: p.compactArtworkCorner, style: .continuous))
+    }
+    @ViewBuilder private func compactEQ(_ notchH: CGFloat) -> some View {
+        if p.eqStyle != "none" { eqBars(notchH * 0.42) } else if !np.isPlaying { pauseGlyph }
+    }
+    private var pauseGlyph: some View {
+        Image(systemName: "pause.fill").font(.system(size: 10, weight: .bold)).foregroundColor(accent)
     }
 
     /// AirPods just connected: name + battery rings under the notch.
@@ -878,8 +1033,8 @@ struct IslandView: View {
             HStack(spacing: 13) {
                 ZStack(alignment: .bottomTrailing) {
                     Artwork(image: np.artwork, accent: accent)
-                        .frame(width: 58, height: 58)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .frame(width: p.artworkSize, height: p.artworkSize)
+                        .clipShape(RoundedRectangle(cornerRadius: p.artworkCorner, style: .continuous))
                         .shadow(color: accent.opacity(0.35), radius: 10, y: 4)
                     if p.showSourceIcon, let icon = np.sourceIcon {
                         Image(nsImage: icon).resizable().frame(width: 22, height: 22).offset(x: 6, y: 6)
@@ -889,20 +1044,20 @@ struct IslandView: View {
                 .help("Ouvrir \(np.sourceName)")
                 VStack(alignment: .leading, spacing: 3) {
                     Text(np.title.isEmpty ? "—" : np.title)
-                        .font(.system(size: 15, weight: .semibold)).foregroundColor(.white).lineLimit(1)
+                        .font(.system(size: p.titleSize, weight: .semibold)).foregroundColor(.white).lineLimit(1)
                     Text(np.artist.isEmpty ? np.sourceName : np.artist)
-                        .font(.system(size: 13)).foregroundColor(.white.opacity(0.55)).lineLimit(1)
+                        .font(.system(size: p.artistSize)).foregroundColor(.white.opacity(0.55)).lineLimit(1)
                 }
                 Spacer(minLength: 6)
-                if p.eqStyle != "none" { EQBars(playing: np.isPlaying, height: 20, color: accent, reactive: p.eqStyle == "audio") }
+                if p.eqStyle != "none" { eqBars(20) }
             }
             Spacer(minLength: 8)
             scrubber
             Spacer(minLength: 6)
-            HStack(spacing: 34) {
-                control("backward.fill", 18) { np.previous() }
-                control(np.isPlaying ? "pause.fill" : "play.fill", 24) { np.playPause() }
-                control("forward.fill", 18) { np.next() }
+            HStack(spacing: 34 * p.controlsScale) {
+                control("backward.fill", 18 * p.controlsScale) { np.previous() }
+                control(np.isPlaying ? "pause.fill" : "play.fill", 24 * p.controlsScale) { np.playPause() }
+                control("forward.fill", 18 * p.controlsScale) { np.next() }
             }
         }
         .padding(.horizontal, 22)
@@ -970,7 +1125,7 @@ struct IslandView: View {
                 Button { withAnimation(p.spring) { shelf.clear() } } label: {
                     Text("Vider").font(.system(size: 11, weight: .semibold)).foregroundColor(.white.opacity(0.6))
                 }.buttonStyle(.plain)
-            } else if battery.hasBattery {
+            } else if battery.hasBattery && p.batteryInHeader {
                 HStack(spacing: 4) {
                     Text("\(battery.percent) %").font(.system(size: 11, weight: .semibold).monospacedDigit())
                     BatteryGlyph(percent: battery.percent, charging: battery.onAC, width: 22)
@@ -1035,13 +1190,26 @@ struct IslandView: View {
                 .font(.system(size: 12, weight: .semibold)).foregroundColor(.white.opacity(0.85))
                 .lineLimit(1).truncationMode(.tail)
         } else if a == "hud" {
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.2))
-                Capsule().fill(Color.white)
-                    .frame(width: max(hud.muted ? 0 : 4, 62 * CGFloat(hud.muted ? 0 : hud.level)))
+            let lvl = hud.muted ? 0 : hud.level
+            let barColor: Color = p.hudColorMode == "accent" ? accent : .white
+            HStack(spacing: 7) {
+                if p.hudStyle != "percent" {
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.2))
+                        Capsule().fill(barColor).frame(width: max(lvl == 0 ? 0 : 4, 62 * CGFloat(lvl)))
+                    }
+                    .frame(width: 62, height: 6)
+                    .animation(.spring(response: 0.25, dampingFraction: 0.9), value: hud.level)
+                }
+                if p.hudStyle != "bar" {
+                    Text("\(Int((lvl * 100).rounded()))")
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundColor(.white)
+                        .contentTransition(.numericText())
+                        .frame(minWidth: 22, alignment: .trailing)
+                }
             }
-            .frame(width: 62, height: 6)
-            .animation(.spring(response: 0.25, dampingFraction: 0.9), value: hud.level)
+            .fixedSize()
         } else {
             HStack(spacing: 5) {
                 Text("\(battery.percent) %").font(.system(size: 12, weight: .semibold).monospacedDigit())
@@ -1159,275 +1327,6 @@ struct SliderRow: View {
     }
 }
 
-struct SettingsView: View {
-    @ObservedObject var p: Prefs
-    @ObservedObject var np: NowPlaying
-    @ObservedObject var meter = AudioMeter.shared
-    @ObservedObject var hud = SystemHUD.shared
-    @ObservedObject var shelf = ShelfStore.shared
-    @ObservedObject var airpodsMon = AirPodsMonitor.shared
-    let model: IslandModel
-    var lockPreview: () -> Void = {}
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var confirmReset = false
-
-    private let seconds: (Double) -> String = { String(format: "%.2f s", $0) }
-
-    var body: some View {
-        TabView {
-            general.tabItem { Label("Général", systemImage: "gearshape") }
-            behavior.tabItem { Label("Comportement", systemImage: "cursorarrow.motionlines") }
-            appearance.tabItem { Label("Apparence", systemImage: "paintbrush") }
-            animation.tabItem { Label("Animation", systemImage: "wand.and.stars") }
-            music.tabItem { Label("Musique", systemImage: "music.note") }
-            lock.tabItem { Label("Verrouillé", systemImage: "lock") }
-            extras.tabItem { Label("Extras", systemImage: "square.grid.2x2") }
-        }
-        .frame(width: 700, height: 600)
-    }
-
-    private var general: some View {
-        Form {
-            Section {
-                Toggle("Ouvrir au démarrage du Mac", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { on in
-                        do {
-                            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                        } catch { NSLog("Login item: \(error)") }
-                        let real = SMAppService.mainApp.status == .enabled
-                        if real != launchAtLogin { launchAtLogin = real }
-                    }
-                Toggle("Icône dans la barre des menus", isOn: $p.showMenuBarIcon)
-                if !p.showMenuBarIcon {
-                    Text("Icône masquée : relance l'app depuis le Finder ou Spotlight pour rouvrir ces réglages.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Section("Affichage") {
-                Picker("Écran", selection: $p.screenChoice) {
-                    Text("Écran avec notch").tag("notch")
-                    Text("Écran principal").tag("main")
-                }
-                Toggle("Masquer l'îlot quand rien ne joue", isOn: $p.hideWhenIdle)
-            }
-            Section {
-                HStack {
-                    Button("Aperçu de l'îlot ouvert") { model.preview() }
-                    Spacer()
-                    Button("Réinitialiser tous les réglages…", role: .destructive) { confirmReset = true }
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .confirmationDialog("Remettre tous les réglages par défaut ?", isPresented: $confirmReset) {
-            Button("Réinitialiser", role: .destructive) { p.resetAll() }
-        }
-    }
-
-    private var behavior: some View {
-        Form {
-            Section("Ouverture") {
-                Picker("Ouvrir l'îlot", selection: $p.openMode) {
-                    Text("Au survol").tag("hover")
-                    Text("Au clic").tag("click")
-                }
-                .pickerStyle(.segmented)
-                if p.openMode == "hover" {
-                    SliderRow(title: "Délai avant ouverture", value: $p.openDelay, range: 0...1, step: 0.05, format: seconds)
-                }
-                SliderRow(title: "Délai avant fermeture", value: $p.closeDelay, range: 0...2, step: 0.05, format: seconds)
-                Toggle("Vibration du trackpad à l'ouverture", isOn: $p.haptics)
-            }
-            Section("Musique") {
-                Toggle("Montrer le morceau quand il change", isOn: $p.peekOnChange)
-                if p.peekOnChange {
-                    SliderRow(title: "Durée d'affichage", value: $p.peekDuration, range: 1...8, step: 0.5,
-                              format: { String(format: "%.1f s", $0) })
-                }
-                Toggle("Rester visible quand la musique est en pause", isOn: $p.showWhenPaused)
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private var appearance: some View {
-        Form {
-            Section("Taille au repos") {
-                SliderRow(title: "Ajuster la largeur du notch", value: $p.notchWidthOffset, range: -30...60,
-                          format: { String(format: "%+.0f pt", $0) })
-                SliderRow(title: "Ajuster la hauteur du notch", value: $p.notchHeightOffset, range: -6...12,
-                          format: { String(format: "%+.0f pt", $0) })
-                SliderRow(title: "Largeur ajoutée pendant la lecture", value: $p.liveExtraWidth, range: 40...220)
-            }
-            Section("Taille ouverte") {
-                SliderRow(title: "Largeur", value: $p.expandedWidth, range: 340...640)
-                SliderRow(title: "Hauteur", value: $p.expandedHeight, range: 130...220)
-                SliderRow(title: "Arrondi des coins", value: $p.cornerRadius, range: 14...48)
-            }
-            Section("Style") {
-                Toggle("Ombre portée", isOn: $p.shadow)
-                Toggle("Contour lumineux", isOn: $p.outline)
-                Picker("Couleur d'accent", selection: $p.accentMode) {
-                    Text("Selon la pochette").tag("artwork")
-                    Text("Personnalisée").tag("custom")
-                }
-                if p.accentMode == "custom" {
-                    ColorPicker("Couleur", selection: Binding(
-                        get: { Color(hex: p.customAccent) },
-                        set: { p.customAccent = $0.hexString }), supportsOpacity: false)
-                }
-                Picker("Égaliseur", selection: $p.eqStyle) {
-                    Text("Suit le son (comme Apple)").tag("audio")
-                    Text("Animation simple").tag("bars")
-                    Text("Masqué").tag("none")
-                }
-                Toggle("Icône de l'app sur la pochette", isOn: $p.showSourceIcon)
-                Toggle("Afficher les temps (écoulé / restant)", isOn: $p.showTimes)
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private var animation: some View {
-        Form {
-            Section("Ressort") {
-                SliderRow(title: "Durée", value: $p.springResponse, range: 0.2...0.9, step: 0.01, format: seconds)
-                SliderRow(title: "Amortissement (bas = plus de rebond)", value: $p.springDamping, range: 0.45...1, step: 0.01,
-                          format: { String(format: "%.2f", $0) })
-                HStack {
-                    Text("Préréglages")
-                    Spacer()
-                    Button("Doux") { p.springResponse = 0.55; p.springDamping = 0.95 }
-                    Button("Apple") { p.springResponse = 0.42; p.springDamping = 0.80 }
-                    Button("Rebondissant") { p.springResponse = 0.45; p.springDamping = 0.58 }
-                    Button("Rapide") { p.springResponse = 0.26; p.springDamping = 0.85 }
-                }
-            }
-            Section {
-                Toggle("Transitions floues du contenu", isOn: $p.blurTransitions)
-                Button("Tester l'animation") { model.preview() }
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private var lock: some View {
-        Form {
-            Section {
-                Toggle("Afficher le lecteur sur l'écran verrouillé", isOn: $p.lockWidget)
-                Text("Apparaît quand tu verrouilles le Mac et qu'une musique joue.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section("Style") {
-                Picker("Fond", selection: $p.lockStyle) {
-                    Text("Verre (Liquid Glass)").tag("glass")
-                    Text("Givré").tag("frosted")
-                    Text("Sombre").tag("dark")
-                }
-                SliderRow(title: "Taille", value: $p.lockScale, range: 0.7...1.2, step: 0.01,
-                          format: { String(format: "%.0f %%", $0 * 100) })
-                SliderRow(title: "Largeur", value: $p.lockWidth, range: 400...760)
-                SliderRow(title: "Hauteur au-dessus du profil (+ = plus haut)", value: $p.lockOffset, range: -150...400,
-                          format: { String(format: "%+.0f pt", $0) })
-            }
-            Section {
-                Button("Aperçu sur le bureau (6 s)") { lockPreview() }
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private var extras: some View {
-        Form {
-            Section("Volume et luminosité") {
-                Toggle("Afficher le volume et la luminosité dans l'îlot", isOn: $p.hudEnabled)
-                Toggle("Remplacer l'affichage de macOS", isOn: $p.hudReplace).disabled(!p.hudEnabled)
-                if p.hudEnabled && p.hudReplace {
-                    if hud.accessibilityGranted {
-                        LabeledContent("Touches du clavier", value: hud.intercepting ? "Prises en charge ✓" : "En attente…")
-                    } else {
-                        HStack {
-                            Text("Autorise l'accessibilité pour remplacer l'affichage de macOS.")
-                                .font(.caption).foregroundStyle(.secondary)
-                            Spacer()
-                            Button("Autoriser…") { hud.requestAccessibility() }
-                        }
-                    }
-                }
-                Text("⌥⇧ + touche de volume ou de luminosité : réglage fin.").font(.caption).foregroundStyle(.secondary)
-            }
-            Section("Batterie") {
-                Toggle("Animation quand je branche le chargeur", isOn: $p.batteryOnPlug)
-                Toggle("Prévenir quand la batterie est faible", isOn: $p.batteryLow)
-                if p.batteryLow {
-                    SliderRow(title: "Seuil", value: $p.batteryLowLevel, range: 5...50, step: 5,
-                              format: { String(format: "%.0f %%", $0) })
-                }
-                HStack {
-                    Button("Tester la recharge") { BatteryMonitor.shared.fire(.charging, duration: 3.2) }
-                    Button("Tester batterie faible") { BatteryMonitor.shared.fire(.low, duration: 4) }
-                }
-            }
-            Section("Discrétion") {
-                Toggle("Cacher l'îlot en plein écran", isOn: $p.hideFullscreen)
-                Toggle("Seulement si l'app en plein écran joue le son (vidéo, film…)", isOn: $p.fullscreenOnlyMedia)
-                    .disabled(!p.hideFullscreen)
-                Toggle("Invisible dans les captures et partages d'écran", isOn: $p.hideFromCapture)
-            }
-            Section("Micro et caméra") {
-                Toggle("Montrer quand une app utilise le micro ou la caméra", isOn: $p.privacyEnabled)
-                Text("Point orange = micro, point vert = caméra, avec le nom de l'app au démarrage.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section("Presse-papiers") {
-                Toggle("Historique du presse-papiers (12 derniers)", isOn: $p.clipboardEnabled)
-                Text("Gardé seulement en mémoire, jamais enregistré. Les mots de passe copiés depuis un gestionnaire sont ignorés.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section("AirPods") {
-                Toggle("Animation à la connexion avec la batterie", isOn: $p.airpodsEnabled)
-                LabeledContent("Connectés", value: airpodsMon.connected?.name ?? "Aucun")
-                Button("Tester l'animation") {
-                    AirPodsMonitor.shared.refresh(announce: false)
-                    if AirPodsMonitor.shared.connected != nil { AirPodsMonitor.shared.announce() }
-                }
-                .disabled(airpodsMon.connected == nil)
-            }
-            Section("Étagère") {
-                Toggle("Activer l'étagère à fichiers", isOn: $p.shelfEnabled)
-                Toggle("Ouvrir l'étagère quand je glisse un fichier vers le notch", isOn: $p.shelfOpenOnDrag)
-                    .disabled(!p.shelfEnabled)
-                LabeledContent("Fichiers sur l'étagère", value: "\(shelf.items.count)")
-                if !shelf.items.isEmpty { Button("Vider l'étagère") { shelf.clear() } }
-            }
-        }
-        .formStyle(.grouped)
-    }
-
-    private var music: some View {
-        Form {
-            Section("Source") {
-                Picker("Lire la musique depuis", selection: $p.source) {
-                    Text("Toutes les apps (recommandé)").tag("auto")
-                    Text("Music et Spotify seulement (AppleScript)").tag("applescript")
-                }
-                LabeledContent("Source active", value: np.backend)
-                LabeledContent("Égaliseur", value: p.eqStyle == "audio" ? meter.status : "Son non utilisé")
-                if np.hasTrack {
-                    LabeledContent("En cours", value: "\(np.title) — \(np.artist)")
-                    LabeledContent("App", value: np.sourceName)
-                } else {
-                    LabeledContent("En cours", value: "Rien")
-                }
-            }
-            Section("Contrôles") {
-                Toggle("Glisser la barre de progression pour avancer", isOn: $p.allowSeek)
-            }
-        }
-        .formStyle(.grouped)
-    }
-}
-
 // MARK: - Panel
 
 final class SafeAreaFreeHostingView<Content: View>: NSHostingView<Content> {
@@ -1539,12 +1438,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateStatusItem()
         startExtras()
         model.onFileDragEnter = { [weak self] in self?.beginFileDrag() }
+        // Debug hook: applies a theme, or exports/imports settings to/from a path ("export:/x.json", "import:/x.json").
+        DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.prefs"),
+                                                            object: nil, queue: .main) { [weak self] n in
+            guard let self = self, let arg = n.object as? String else { return }
+            if arg.hasPrefix("export:") {
+                try? self.prefs.exportData()?.write(to: URL(fileURLWithPath: String(arg.dropFirst(7))))
+                dlog("selftest export done")
+            } else if arg.hasPrefix("import:") {
+                let n = (try? Data(contentsOf: URL(fileURLWithPath: String(arg.dropFirst(7))))).map { self.prefs.importData($0) } ?? -1
+                dlog("selftest import \(n)")
+            } else {
+                self.prefs.applyTheme(arg)
+                dlog("selftest theme \(arg) width=\(self.prefs.expandedWidth) outline=\(self.prefs.outline) eq=\(self.prefs.eqBarCount)")
+            }
+        }
         // Debug hook: writes the state of the monitors to the log.
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.dump"),
                                                             object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
             let c = ClipboardHistory.shared.entries.map { $0.text.map { "text:\($0.prefix(20))" } ?? ($0.files.isEmpty ? "image" : "files") }
-            dlog("dump clip=\(c) mic=\(PrivacyMonitor.shared.micInUse) apps=\(PrivacyMonitor.shared.micApps) cam=\(PrivacyMonitor.shared.camInUse) flash=\(String(describing: PrivacyMonitor.shared.flash)) pods=\(String(describing: AirPodsMonitor.shared.connected)) activity=\(self.model.activity ?? "-") width=\(self.model.geometry.bodyWidth)")
+            dlog("dump clip=\(c) mic=\(PrivacyMonitor.shared.micInUse) apps=\(PrivacyMonitor.shared.micApps) cam=\(PrivacyMonitor.shared.camInUse) flash=\(String(describing: PrivacyMonitor.shared.flash)) pods=\(String(describing: AirPodsMonitor.shared.connected)) activity=\(self.model.activity ?? "-") width=\(self.model.geometry.bodyWidth) ax=\(AXIsProcessTrusted()) hudGranted=\(SystemHUD.shared.accessibilityGranted) intercepting=\(SystemHUD.shared.intercepting) hudPrefs=\(self.prefs.hudEnabled)/\(self.prefs.hudReplace)")
         }
         // Debug hook: simulates dropping a file on the island (same code path as a real drop).
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.drop"),
@@ -1655,6 +1569,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prefs.$privacyEnabled.sink { priv.enabled = $0 }.store(in: &bag)
         prefs.$clipboardEnabled.sink { on in clip.enabled = on; if !on { clip.clear() } }.store(in: &bag)
         prefs.$airpodsEnabled.sink { pods.enabled = $0 }.store(in: &bag)
+        prefs.$airpodsDuration.sink { pods.duration = $0 }.store(in: &bag)
+        prefs.$clipboardLimit.sink { clip.limit = Int($0) }.store(in: &bag)
+        prefs.$hudDuration.sink { hud.hideAfter = $0 }.store(in: &bag)
+        prefs.$hudSteps.sink { hud.steps = Float($0) }.store(in: &bag)
+        prefs.$chargeDuration.sink { bat.chargeDuration = $0 }.store(in: &bag)
         priv.start()
         clip.start()
         pods.start()
@@ -1765,8 +1684,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func openSettings() {
         if settingsWindow == nil {
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 600),
-                             styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 700),
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                             backing: .buffered, defer: false)
+            w.titlebarAppearsTransparent = true
+            w.toolbarStyle = .unified
             w.title = "Réglages — Dynamic Island"
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: SettingsView(p: prefs, np: np, model: model, lockPreview: { [weak self] in self?.lockScreen?.preview() }))

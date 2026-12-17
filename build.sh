@@ -1,14 +1,14 @@
 #!/bin/zsh
 set -e
-SRC="$(cd "$(dirname "$0")" && pwd)"
-APP="${APP_OUT:-$HOME/Applications/Dynamic Island.app}"
+SRC="$HOME/DynamicIsland"
+APP="$HOME/Applications/Dynamic Island.app"
 EXE="DynamicIsland"
 
 echo "[1/4] Compiling…"
 mkdir -p "$SRC/build"
 xcrun swiftc -O \
   -o "$SRC/build/$EXE" \
-  "$SRC/main.swift" "$SRC/AudioMeter.swift" "$SRC/LockScreenPlayer.swift" "$SRC/SystemHUD.swift" "$SRC/Shelf.swift" "$SRC/Monitors.swift" \
+  "$SRC/main.swift" "$SRC/AudioMeter.swift" "$SRC/LockScreenPlayer.swift" "$SRC/SystemHUD.swift" "$SRC/Shelf.swift" "$SRC/Monitors.swift" "$SRC/Settings.swift" \
   -framework AppKit -framework SwiftUI -framework CoreAudio -framework Accelerate -framework AVKit -framework IOKit -framework CoreMediaIO \
   -target arm64-apple-macos14.2
 xcrun clang -dynamiclib -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=13.0 \
@@ -46,7 +46,7 @@ echo "[3/4] Ad-hoc code signing…"
 # Stable local identity (created once in the login keychain) so macOS keeps permissions
 # (audio capture, accessibility) across rebuilds; falls back to ad-hoc if missing.
 IDENTITY="Dynamic Island Local Signing"
-if [ -z "${FORCE_ADHOC:-}" ] && security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then SIGN="$IDENTITY"; else SIGN="-"; fi
+if security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then SIGN="$IDENTITY"; else SIGN="-"; fi
 codesign --force --deep --sign "$SIGN" "$APP" 2>&1 | tail -2 || true
 
 echo "[4/4] Done:"

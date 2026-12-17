@@ -118,6 +118,7 @@ struct GlassPlayerCard: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 14) {
+                if p.lockShowArtwork {
                 Artwork(image: np.artwork, accent: np.artAccent ?? Color(white: 0.35))
                     .frame(width: 64, height: 64)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -125,6 +126,7 @@ struct GlassPlayerCard: View {
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
                     .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                     .onTapGesture { np.openSourceApp() }
+                }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 7) {
                         Text(np.title.isEmpty ? "—" : np.title)
@@ -139,7 +141,7 @@ struct GlassPlayerCard: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                DotsWave(playing: np.isPlaying)
+                if p.lockShowWave { DotsWave(playing: np.isPlaying) }
             }
             scrubber
             HStack {

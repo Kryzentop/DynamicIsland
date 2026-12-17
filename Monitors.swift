@@ -276,6 +276,7 @@ final class AirPodsMonitor: ObservableObject {
     @Published private(set) var connected: Device? = nil
     @Published private(set) var showing = false
     var enabled = true
+    var duration: Double = 4.5
     private var known: Set<String> = []
     private var hideWork: DispatchWorkItem?
 
@@ -316,7 +317,7 @@ final class AirPodsMonitor: ObservableObject {
         hideWork?.cancel()
         let w = DispatchWorkItem { [weak self] in self?.showing = false }
         hideWork = w
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.5, execute: w)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: w)
     }
 
     /// Connected Bluetooth headphones with their battery levels, from `system_profiler` (fast, no permission).

@@ -108,6 +108,8 @@ final class SystemHUD: ObservableObject {
 
     var enabled = true
     var replaceSystemHUD = true
+    var hideAfter: Double = 1.6
+    var steps: Float = 16
 
     private var hideWork: DispatchWorkItem?
     private var tap: CFMachPort?
@@ -145,12 +147,13 @@ final class SystemHUD: ObservableObject {
     private func createTap() {
         let mask: CGEventMask = (1 << 14) | (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
         let me = Unmanaged.passUnretained(self).toOpaque()
+        dlog("hud createTap")
         guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
                                         eventsOfInterest: mask, callback: { _, type, event, refcon in
             guard let refcon = refcon else { return Unmanaged.passUnretained(event) }
             let hud = Unmanaged<SystemHUD>.fromOpaque(refcon).takeUnretainedValue()
             return hud.handle(type: type, event: event)
-        }, userInfo: me) else { return }
+        }, userInfo: me) else { dlog("hud tapCreate FAILED"); return }
         let src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, t, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), src, .commonModes)
         CGEvent.tapEnable(tap: t, enable: true)
@@ -169,6 +172,7 @@ final class SystemHUD: ObservableObject {
             let flags = ns.data1 & 0xFFFF
             let down = ((flags & 0xFF00) >> 8) == 0xA
             let fine = ns.modifierFlags.contains(.option) && ns.modifierFlags.contains(.shift)
+            if down { DispatchQueue.main.async { dlog("tap media key code=\(code)") } }
             switch code {
             case 0, 1, 7:   // sound up / down / mute
                 guard SystemVolume.get() != nil else { break }
@@ -192,7 +196,7 @@ final class SystemHUD: ObservableObject {
     }
 
     private func volumeKey(_ code: Int, fine: Bool) {
-        let step: Float = fine ? 1 / 64 : 1 / 16
+        let step: Float = fine ? 1 / (steps * 4) : 1 / steps
         var v = SystemVolume.get() ?? 0
         var m = SystemVolume.isMuted()
         switch code {
@@ -210,7 +214,7 @@ final class SystemHUD: ObservableObject {
     }
 
     private func brightnessKey(up: Bool, fine: Bool) {
-        let step: Float = fine ? 1 / 64 : 1 / 16
+        let step: Float = fine ? 1 / (steps * 4) : 1 / steps
         var b = DisplayBrightness.get() ?? 0.5
         b = up ? min(1, (b / step).rounded() * step + step) : max(0, (b / step).rounded() * step - step)
         DisplayBrightness.set(b)
@@ -233,7 +237,7 @@ final class SystemHUD: ObservableObject {
         hideWork?.cancel()
         let w = DispatchWorkItem { [weak self] in self?.visible = false }
         hideWork = w
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: w)
+        DispatchQueue.main.asyncAfter(deadline: .now() + hideAfter, execute: w)
     }
 }
 
@@ -252,6 +256,7 @@ final class BatteryMonitor: ObservableObject {
     var showOnPlug = true
     var lowAlert = true
     var lowThreshold = 20
+    var chargeDuration: Double = 3.2
 
     private var started = false
     private var eventWork: DispatchWorkItem?
@@ -283,7 +288,7 @@ final class BatteryMonitor: ObservableObject {
             let wasAC = onAC
             percent = pct; onAC = ac; charging = chg
             if !initial {
-                if ac && !wasAC && showOnPlug { fire(.charging, duration: 3.2) }
+                if ac && !wasAC && showOnPlug { fire(.charging, duration: chargeDuration) }
                 if !ac && pct <= lowThreshold && !lowAlerted && lowAlert { lowAlerted = true; fire(.low, duration: 4) }
             }
             if ac || pct > lowThreshold + 2 { lowAlerted = false }
