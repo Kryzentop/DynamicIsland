@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.0] - 2026-12-17
+
+### Added
+- Native **Focus / Pomodoro Timer** tab (`FocusTimer.swift`) with `5m`, `15m`, `25m`, `50m` presets, progress bar, and completion chime
+- Live compact countdown wing right next to the notch when the Focus Timer is running
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

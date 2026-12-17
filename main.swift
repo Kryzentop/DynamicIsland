@@ -669,7 +669,7 @@ final class IslandModel: ObservableObject {
     @Published var expanded = false
     @Published var peeking = false
     @Published var previewing = false
-    @Published var tab = "music"            // "music" | "shelf"
+    @Published var tab = "music"            // "music" | "shelf" | "clipboard" | "timer"
     @Published var dropTargeted = false {
         didSet { if dropTargeted && !oldValue { onFileDragEnter?() } }
     }
@@ -691,6 +691,8 @@ final class IslandModel: ObservableObject {
     var battery: BatteryMonitor { .shared }
     var showingShelf: Bool { prefs.shelfEnabled && (tab == "shelf" || fileDragActive || dropTargeted) }
     var showingClipboard: Bool { prefs.clipboardEnabled && tab == "clipboard" && !showingShelf }
+    var showingTimer: Bool { tab == "timer" && !showingShelf && !showingClipboard }
+    var focusTimer: FocusTimer { .shared }
     var privacy: PrivacyMonitor { .shared }
     var airpods: AirPodsMonitor { .shared }
     var privacyDot: Bool { prefs.privacyEnabled && prefs.privacyDotPersistent && privacy.inUse }
@@ -709,7 +711,7 @@ final class IslandModel: ObservableObject {
     var geometry: IslandGeometry {
         let w = max(80, metrics.width + prefs.notchWidthOffset)
         let h = notchHeight
-        if presented && (showingShelf || showingClipboard) {
+        if presented && (showingShelf || showingClipboard || showingTimer) {
             return .init(bodyWidth: max(w + 100, prefs.expandedWidth), height: h + 104,
                          ear: 12, bottomRadius: min(prefs.cornerRadius, 30))
         }
@@ -727,6 +729,7 @@ final class IslandModel: ObservableObject {
             return .init(bodyWidth: max(w + 100, 340), height: h + 62, ear: 12, bottomRadius: min(prefs.cornerRadius, 26))
         }
         if live { return .init(bodyWidth: w + prefs.liveExtraWidth + (privacyDot ? 16 : 0), height: h, ear: 6, bottomRadius: prefs.closedRadius) }
+        if focusTimer.isActive { return .init(bodyWidth: w + 150 + (privacyDot ? 16 : 0), height: h, ear: 6, bottomRadius: prefs.closedRadius) }
         if privacyDot { return .init(bodyWidth: w + 40, height: h, ear: 6, bottomRadius: prefs.closedRadius) }
         return .init(bodyWidth: w, height: h, ear: 6, bottomRadius: prefs.closedRadius)
     }
@@ -876,6 +879,7 @@ struct IslandView: View {
     @ObservedObject private var privacy = PrivacyMonitor.shared
     @ObservedObject private var airpods = AirPodsMonitor.shared
     @ObservedObject private var clipboard = ClipboardHistory.shared
+    @ObservedObject private var focusTimer = FocusTimer.shared
     @State private var dragFrac: Double? = nil
 
     private var accent: Color {
@@ -897,7 +901,7 @@ struct IslandView: View {
     }
     private var hidden: Bool {
         if discretion.hidden && !model.presented { return true }
-        return p.hideWhenIdle && !model.presented && !model.live && model.activity == nil && !model.privacyDot
+        return p.hideWhenIdle && !model.presented && !model.live && !focusTimer.isActive && model.activity == nil && !model.privacyDot
     }
 
     var body: some View {
@@ -957,6 +961,12 @@ struct IslandView: View {
                     ClipboardView(history: clipboard)
                 }
                 .transition(transition)
+            } else if model.showingTimer {
+                VStack(spacing: 0) {
+                    header(notchH)
+                    FocusTimerView(timer: focusTimer, accent: accent)
+                }
+                .transition(transition)
             } else if np.hasTrack { player(notchH).transition(transition) } else { emptyState(notchH).transition(transition) }
         } else if model.activity == "airpods", let d = airpods.connected {
             airpodsView(d, notchH).transition(transition)
@@ -972,6 +982,21 @@ struct IslandView: View {
                 else if p.compactLayout == "eqOnly" { compactEQ(notchH) }
                 else if p.compactLayout == "artOnly" { if !np.isPlaying { pauseGlyph } }
                 else { compactEQ(notchH) }
+                if model.privacyDot { PrivacyDots(mic: privacy.micInUse, cam: privacy.camInUse) }
+            }
+            .padding(.horizontal, 12)
+            .frame(height: notchH)
+            .transition(transition)
+        } else if focusTimer.isActive {
+            HStack {
+                Image(systemName: focusTimer.completedFlash ? "checkmark.circle.fill" : "timer")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(focusTimer.completedFlash ? Color(red: 0.2, green: 0.84, blue: 0.29) : accent)
+                Spacer()
+                Text(focusTimer.completedFlash ? "Terminé" : focusTimer.formattedRemaining)
+                    .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundColor(focusTimer.completedFlash ? Color(red: 0.2, green: 0.84, blue: 0.29) : .white)
+                    .contentTransition(.numericText())
                 if model.privacyDot { PrivacyDots(mic: privacy.micInUse, cam: privacy.camInUse) }
             }
             .padding(.horizontal, 12)
@@ -1110,11 +1135,10 @@ struct IslandView: View {
     /// Row level with the hardware notch: tabs on the left wing, battery on the right wing.
     private func header(_ notchH: CGFloat) -> some View {
         HStack(spacing: 4) {
-            if p.shelfEnabled || p.clipboardEnabled {
-                tabButton("music", "music.note")
-                if p.shelfEnabled { tabButton("shelf", shelf.items.isEmpty ? "tray" : "tray.full.fill") }
-                if p.clipboardEnabled { tabButton("clipboard", "doc.on.clipboard") }
-            }
+            tabButton("music", "music.note")
+            if p.shelfEnabled { tabButton("shelf", shelf.items.isEmpty ? "tray" : "tray.full.fill") }
+            if p.clipboardEnabled { tabButton("clipboard", "doc.on.clipboard") }
+            tabButton("timer", focusTimer.running ? "timer.circle.fill" : "timer")
             Spacer()
             if model.privacyDot { PrivacyDots(mic: privacy.micInUse, cam: privacy.camInUse).padding(.trailing, 6) }
             if model.showingClipboard && !clipboard.entries.isEmpty {

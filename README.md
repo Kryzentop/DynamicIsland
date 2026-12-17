@@ -15,7 +15,7 @@
 [![macOS 14.2+](https://img.shields.io/badge/macOS-14.2%2B%20Apple%20Silicon-161b22?style=flat-square&logo=apple&logoColor=e6edf3)](https://github.com/Kryzentop/DynamicIsland/releases/latest)
 [![Swift 6](https://img.shields.io/badge/Swift-6-161b22?style=flat-square&logo=swift&logoColor=F05138)](https://swift.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-161b22?style=flat-square)](./LICENSE)
-[![Download Release](https://img.shields.io/badge/Download-v1.0.0-238636?style=flat-square&logo=github&logoColor=white)](https://github.com/Kryzentop/DynamicIsland/releases/latest)
+[![Download Release](https://img.shields.io/badge/Download-v2.0.0-238636?style=flat-square&logo=github&logoColor=white)](https://github.com/Kryzentop/DynamicIsland/releases/latest)
 
 </div>
 
@@ -38,6 +38,7 @@
 
 ## Features
 
+- **Focus / Pomodoro Timer (New in v2.0)** — Native timer tab right inside the notch (`5m`, `15m`, `25m`, `50m` presets, live countdown wing while collapsed, animated progress capsule, and subtle Glass chime on completion).
 - **Universal Now Playing** — Works with Apple Music, Spotify, browsers, and any media app via a lightweight Objective-C MediaRemote bridge. Displays album artwork, adaptive accent color extracted from the cover, scrubber bar, and playback controls.
 - **Reactive Audio Equalizer** — Live spectrum bars driven by real system audio (`Core Audio` process tap + `Accelerate` FFT — not fake randomized animations).
 - **Liquid Glass Lock Screen Player** — Sleek frosted media player with album art right above your macOS lock-screen profile avatar.
@@ -104,6 +105,7 @@ The build script compiles everything into `~/Applications/Dynamic Island.app`. I
 | `SystemHUD.swift` | Volume, brightness, battery, fullscreen & screen-capture stealth |
 | `Shelf.swift` | Drag-and-drop file shelf & AirDrop integration |
 | `Monitors.swift` | Mic/camera usage monitor, in-memory clipboard history, AirPods battery |
+| `FocusTimer.swift` | Native Focus / Pomodoro timer tab & live notch countdown wing |
 | `Settings.swift` | Settings window, live preview, themes, export / import |
 | `build.sh` | Single-command `swiftc` + `clang` compiler & `.app` bundler |
 
