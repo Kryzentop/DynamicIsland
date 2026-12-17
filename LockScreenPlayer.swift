@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import IOKit.pwr_mgt
 import CoreImage
 import AVKit
 import Combine
@@ -874,10 +875,13 @@ final class LockScreenController {
             self?.locked = false; self?.update()
         }
         // Debug/automation hook: `com.edgar.dynamicisland.previewLock` shows the card for 6 s.
-        // object "full" also opens the full-screen player.
+        // object "full" also opens the full-screen player, "lyrics" opens it with the lyrics shown.
         dnc.addObserver(forName: .init("com.edgar.dynamicisland.previewLock"), object: nil, queue: .main) { [weak self] n in
             self?.preview()
-            if (n.object as? String) == "full" { self?.state.expanded = true }
+            let o = n.object as? String
+            if o == "full" || o == "lyrics" { self?.state.expanded = true }
+            if o == "lyrics" { self?.state.lyricsOn = true }
+            if o == "collapse" { self?.state.expanded = false }
         }
         // Fallback: poll the session lock state in case the notification is missed.
         lockTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
@@ -893,6 +897,11 @@ final class LockScreenController {
         state.$expanded.dropFirst().removeDuplicates().sink { [weak self] e in
             DispatchQueue.main.async { self?.setExpanded(e) }
         }.store(in: &bag)
+        // Keep the display on while lyrics are on screen (re-evaluated on every relevant change).
+        state.$expanded.combineLatest(state.$lyricsOn, LyricsStore.shared.$lines.map { !$0.isEmpty }, np.$isPlaying)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.updateKeepAwake() }
+            .store(in: &bag)
         LyricsStore.shared.$lines.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.reposition(animate: true) } }.store(in: &bag)
     }
 
@@ -924,7 +933,30 @@ final class LockScreenController {
         }
     }
 
+    private var awakeAssertion: IOPMAssertionID = 0
+
+    /// While the Mac is locked and the full-screen player shows lyrics with music playing, ask macOS
+    /// not to turn the display off (the same request video players make). Released as soon as one
+    /// of these stops being true, so the screen goes dark normally otherwise.
+    private func updateKeepAwake() {
+        let want = (locked || previewWork != nil) && state.visible && state.expanded && state.lyricsOn
+            && !LyricsStore.shared.lines.isEmpty && np.isPlaying
+        if want && awakeAssertion == 0 {
+            var id: IOPMAssertionID = 0
+            if IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+                                           IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                                           "Dynamic Island : paroles affichées sur l'écran verrouillé" as CFString,
+                                           &id) == kIOReturnSuccess {
+                awakeAssertion = id
+            }
+        } else if !want && awakeAssertion != 0 {
+            IOPMAssertionRelease(awakeAssertion)
+            awakeAssertion = 0
+        }
+    }
+
     private func update() {
+        defer { updateKeepAwake() }
         let show = (locked && prefs.lockWidget) || previewWork != nil
         if show {
             reposition()

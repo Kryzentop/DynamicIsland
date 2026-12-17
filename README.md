@@ -73,14 +73,33 @@ Click the artwork and the player goes full screen, iPhone-style: the wallpaper i
 - **Mic & Camera Privacy Pill** — Live orange/green indicator showing which app is actively using your microphone or camera.
 - **AirPods Popup** — Native connection animation showing battery levels for left/right earbuds and charging case.
 - **Stealth & Customization** — Automatically hides in fullscreen apps, optional invisibility in screenshots/recordings, and a full Settings window (right-click the island → *Réglages…*).
-- **Lock Screen Lyrics** — Big artwork with time-synced lyrics (from the free [LRCLIB](https://lrclib.net) database: only title, artist, album and duration are sent) and a compact glass player with favourite (Apple Music), seek and audio output.
+- **Lock Screen Player** — Big artwork and a compact glass player (favourite for Apple Music, seek, audio output). Click the artwork for an iPhone-style full-screen player with an album-colour background and time-synced lyrics (from the free [LRCLIB](https://lrclib.net) database: only title, artist, album and duration are sent). While lyrics are shown on the locked screen, the display stays on.
 - **Deep Customization** — System Settings–style window with 17 pages and a live preview of the island: island, outline and shadow colors, artwork and text sizes, compact layout, equalizer bars (count, width, color), volume HUD style, durations and more. 6 one-click themes (Apple, Minimal, Neon, Big, Compact, Bouncy) plus JSON export / import of all settings.
 
 ---
 
 ## Install
 
-### Option 1 — Homebrew (Recommended)
+### Easiest — one command
+
+Open **Terminal** (Applications → Utilities), paste this line and press Return:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Kryzentop/DynamicIsland/main/install.sh | bash
+```
+
+That's it: it downloads the app, puts **Dynamic Island** in your Applications folder and opens it. No Xcode, no Gatekeeper warning.
+
+- It uses the ready-made app from the latest [release](https://github.com/Kryzentop/DynamicIsland/releases/latest) when there is one; otherwise it builds the app from the source (about a minute — macOS may first offer to install Apple's free command line tools: click **Install**, the script waits).
+- **Update:** run the same command again.
+- **Uninstall** (your settings are kept; add `--purge` to erase them too):
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Kryzentop/DynamicIsland/main/install.sh | bash -s -- --uninstall
+  ```
+
+Requires macOS 14.2 or newer on an Apple Silicon Mac (every Mac with a notch is one).
+
+### Option 1 — Homebrew
 
 ```bash
 brew tap Kryzentop/tap
@@ -89,7 +108,7 @@ brew install --cask --no-quarantine dynamic-island
 
 ### Option 2 — Download Pre-Built App
 
-1. Download **`DynamicIsland-macos-arm64.zip`** from [**Releases**](https://github.com/Kryzentop/DynamicIsland/releases/latest).
+1. Download **`DynamicIsland.zip`** (or `DynamicIsland-macos-arm64.zip` on older releases) from [**Releases**](https://github.com/Kryzentop/DynamicIsland/releases/latest).
 2. Unzip and move `Dynamic Island.app` into `/Applications` or `~/Applications`.
 3. Because the release is ad-hoc signed (no paid Apple Developer notarization), clear Gatekeeper quarantine once:
    ```bash
@@ -109,6 +128,10 @@ open ~/Applications/"Dynamic Island.app"
 ```
 
 The build script compiles everything into `~/Applications/Dynamic Island.app`. If a local keychain signing certificate named `Dynamic Island Local Signing` exists, `build.sh` reuses it so macOS preserves permissions across rebuilds; otherwise it falls back to ad-hoc signing.
+
+### For maintainers — publishing a release
+
+Publishing a release on GitHub (**Releases → Draft a new release → Publish**) runs `.github/workflows/release.yml`, which builds the app and attaches `DynamicIsland.zip`. From then on, the one-command installer downloads that ready-made app instead of building it.
 
 ---
 
@@ -133,6 +156,7 @@ The build script compiles everything into `~/Applications/Dynamic Island.app`. I
 | `FocusTimer.swift` | Native Focus / Pomodoro timer tab & live notch countdown wing |
 | `Lyrics.swift` | Time-synced lyrics (LRCLIB) for the lock screen |
 | `Snapshots.swift` | Renders the README images |
+| `install.sh` | One-command installer (release download or source build) |
 | `Settings.swift` | Settings window, live preview, themes, export / import |
 | `build.sh` | Single-command `swiftc` + `clang` compiler & `.app` bundler |
 

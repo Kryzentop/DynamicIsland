@@ -19,6 +19,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$SRC/build/$EXE" "$APP/Contents/MacOS/$EXE"
 cp "$SRC/build/NowPlayingBridge.dylib" "$APP/Contents/Resources/NowPlayingBridge.dylib"
+[ -f "$SRC/assets/AppIcon.icns" ] && cp "$SRC/assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -29,6 +30,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Dynamic Island</string>
   <key>CFBundleIdentifier</key><string>com.edgar.dynamicisland</string>
   <key>CFBundleExecutable</key><string>$EXE</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>2.0.0</string>
   <key>CFBundleVersion</key><string>2</string>
