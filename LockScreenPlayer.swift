@@ -44,12 +44,17 @@ struct PlayerBackground: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         switch style {
         case "glass":
+            #if compiler(>=6.2)
             if #available(macOS 26.0, *) {
                 content.glassEffect(.regular, in: shape)
             } else {
                 content.background(VisualEffectBackground(material: .hudWindow, radius: radius))
                     .overlay(shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
             }
+            #else
+            content.background(VisualEffectBackground(material: .hudWindow, radius: radius))
+                .overlay(shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+            #endif
         case "snapshot":
             content.background(shape.fill(Color.white.opacity(0.13)))
                 .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.08)],
