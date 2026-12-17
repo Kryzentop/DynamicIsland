@@ -27,7 +27,9 @@ jobs:
       - name: Build Dynamic Island.app
         env:
           FORCE_ADHOC: "1"
-        run: APP_OUT="$PWD/out/Dynamic Island.app" zsh build.sh
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        # The app's version comes from the tag (v2.2.0 → 2.2.0): the in-app updater compares it.
+        run: VERSION="${TAG#v}" APP_OUT="$PWD/out/Dynamic Island.app" zsh build.sh
       - name: Zip
         run: ditto -c -k --sequesterRsrc --keepParent "out/Dynamic Island.app" DynamicIsland.zip
       - name: Attach to the release
