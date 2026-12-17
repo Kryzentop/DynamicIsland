@@ -12,6 +12,8 @@ final class AudioMeter: ObservableObject {
     static let shared = AudioMeter()
 
     @Published private(set) var levels: [CGFloat] = [0, 0, 0, 0]
+    private var lastSent: [CGFloat] = [0, 0, 0, 0]
+    private var lastSentActive = false
     @Published private(set) var active = false
     @Published private(set) var status = "Arrêté"
 
@@ -31,6 +33,26 @@ final class AudioMeter: ObservableObject {
     private var peak: [Float] = [-30, -30, -30, -30]
     private var lastLoud = Date.distantPast
     private var lastPublish = Date.distantPast
+    /// Sensitivity of each of the 4 bands (from the 5-point curve in Settings). Read on `queue`.
+    private var gains: [Float] = [1, 1, 1, 1]
+    /// Curve points: SUB 40 Hz, LOW 150 Hz, MID 700 Hz, PRES 3.5 kHz, AIR 10 kHz.
+    static let curveHz: [Double] = [40, 150, 700, 3500, 10000]
+
+    /// Takes the 5 curve gains and turns them into one gain per band (log-frequency interpolation).
+    func setCurve(_ g: [Double]) {
+        guard g.count == 5 else { return }
+        let lx = Self.curveHz.map { log10($0) }
+        let out: [Float] = bands.map { lo, hi in
+            let x = log10(sqrt(lo * hi))
+            if x <= lx[0] { return Float(g[0]) }
+            if x >= lx[4] { return Float(g[4]) }
+            var i = 0
+            while i < 3 && x > lx[i + 1] { i += 1 }
+            let u = (x - lx[i]) / (lx[i + 1] - lx[i])
+            return Float(g[i] + (g[i + 1] - g[i]) * u)
+        }
+        queue.async { self.gains = out }
+    }
     // Display order like Apple's bars: low-mid, bass, treble, high-mid
     private let bands: [(Double, Double)] = [(150, 500), (40, 150), (2000, 8000), (500, 2000)]
 
@@ -173,16 +195,21 @@ final class AudioMeter: ObservableObject {
             if db > -60 { loud = true }
             // adaptive range: follow the band's recent peak, decay slowly
             peak[k] = max(db, peak[k] - 0.15)
-            let level = max(0, min(1, (db - (peak[k] - 28)) / 28))
+            let level = max(0, min(1, (db - (peak[k] - 28)) / 28 * gains[k]))
             smooth[k] = level > smooth[k] ? smooth[k] + (level - smooth[k]) * 0.6
                                            : smooth[k] + (level - smooth[k]) * 0.18
         }
         if loud { lastLoud = Date() }
         let now = Date()
-        guard now.timeIntervalSince(lastPublish) > 1.0 / 40 else { return }
-        lastPublish = now
+        guard now.timeIntervalSince(lastPublish) > 1.0 / 30 else { return }
         let out = smooth.map { CGFloat($0) }
         let isActive = now.timeIntervalSince(lastLoud) < 1.5
+        // Skip updates the eye can't see (silence, sustained notes): fewer redraws, less battery.
+        let moved = zip(out, lastSent).contains { abs($0 - $1) > 0.012 }
+        guard moved || isActive != lastSentActive else { return }
+        lastPublish = now
+        lastSent = out
+        lastSentActive = isActive
         DispatchQueue.main.async {
             self.levels = out
             if self.active != isActive {

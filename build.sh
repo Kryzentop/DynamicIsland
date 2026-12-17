@@ -8,7 +8,7 @@ echo "[1/4] Compiling…"
 mkdir -p "$SRC/build"
 xcrun swiftc -O \
   -o "$SRC/build/$EXE" \
-  "$SRC/main.swift" "$SRC/AudioMeter.swift" "$SRC/LockScreenPlayer.swift" "$SRC/SystemHUD.swift" "$SRC/Shelf.swift" "$SRC/Monitors.swift" "$SRC/Settings.swift" "$SRC/FocusTimer.swift" \
+  "$SRC/main.swift" "$SRC/AudioMeter.swift" "$SRC/LockScreenPlayer.swift" "$SRC/SystemHUD.swift" "$SRC/Shelf.swift" "$SRC/Monitors.swift" "$SRC/Settings.swift" "$SRC/FocusTimer.swift" "$SRC/Lyrics.swift" "$SRC/Snapshots.swift" \
   -framework AppKit -framework SwiftUI -framework CoreAudio -framework Accelerate -framework AVKit -framework IOKit -framework CoreMediaIO \
   -target arm64-apple-macos14.2
 xcrun clang -dynamiclib -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=13.0 \

@@ -23,6 +23,30 @@
 
 ---
 
+## Screenshots
+
+| Live activity | Volume HUD |
+| --- | --- |
+| ![Compact live activity](./assets/screenshots/island-live.png) | ![Volume HUD in the notch](./assets/screenshots/island-volume.png) |
+
+![Expanded player](./assets/screenshots/island-open.png)
+
+**Lock screen** — big artwork and a glass mini player:
+
+![Lock screen player](./assets/screenshots/lockscreen.jpg)
+
+Click the artwork and the player goes full screen, iPhone-style: the wallpaper is replaced by a blurred blend of the album colours, and a button adds time-synced lyrics next to it. Click the artwork again to shrink it back.
+
+![Full-screen lock screen player](./assets/screenshots/lockscreen-full.jpg)
+
+**Settings** — Liquid Glass window with live preview, 5-band equalizer curve and source picker:
+
+| Equalizer | Music source |
+| --- | --- |
+| ![Equalizer settings](./assets/screenshots/settings-equalizer.jpg) | ![Music settings](./assets/screenshots/settings-music.jpg) |
+
+<sub>Images are rendered by the app itself (`com.edgar.dynamicisland.selftest.render`) with a demo track and a generated cover.</sub>
+
 ## Why Dynamic Island?
 
 | Feature | **DynamicIsland (This Repo)** | Paid Notch Apps ($10–$20 / sub) |
@@ -49,6 +73,7 @@
 - **Mic & Camera Privacy Pill** — Live orange/green indicator showing which app is actively using your microphone or camera.
 - **AirPods Popup** — Native connection animation showing battery levels for left/right earbuds and charging case.
 - **Stealth & Customization** — Automatically hides in fullscreen apps, optional invisibility in screenshots/recordings, and a full Settings window (right-click the island → *Réglages…*).
+- **Lock Screen Lyrics** — Big artwork with time-synced lyrics (from the free [LRCLIB](https://lrclib.net) database: only title, artist, album and duration are sent) and a compact glass player with favourite (Apple Music), seek and audio output.
 - **Deep Customization** — System Settings–style window with 17 pages and a live preview of the island: island, outline and shadow colors, artwork and text sizes, compact layout, equalizer bars (count, width, color), volume HUD style, durations and more. 6 one-click themes (Apple, Minimal, Neon, Big, Compact, Bouncy) plus JSON export / import of all settings.
 
 ---
@@ -106,6 +131,8 @@ The build script compiles everything into `~/Applications/Dynamic Island.app`. I
 | `Shelf.swift` | Drag-and-drop file shelf & AirDrop integration |
 | `Monitors.swift` | Mic/camera usage monitor, in-memory clipboard history, AirPods battery |
 | `FocusTimer.swift` | Native Focus / Pomodoro timer tab & live notch countdown wing |
+| `Lyrics.swift` | Time-synced lyrics (LRCLIB) for the lock screen |
+| `Snapshots.swift` | Renders the README images |
 | `Settings.swift` | Settings window, live preview, themes, export / import |
 | `build.sh` | Single-command `swiftc` + `clang` compiler & `.app` bundler |
 

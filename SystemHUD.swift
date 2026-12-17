@@ -102,7 +102,7 @@ final class SystemHUD: ObservableObject {
     @Published private(set) var kind: Kind = .volume
     @Published private(set) var level: Double = 0
     @Published private(set) var muted = false
-    @Published private(set) var visible = false
+    @Published var visible = false
     @Published private(set) var intercepting = false
     @Published private(set) var accessibilityGranted = AXIsProcessTrusted()
 
@@ -122,8 +122,8 @@ final class SystemHUD: ObservableObject {
         lastVolume = SystemVolume.get() ?? -1
         lastMuted = SystemVolume.isMuted()
         // Shows the HUD when the volume changes from elsewhere (Control Center, keyboard without tap…).
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.pollVolume() }
-        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.ensureTap() }
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.pollVolume() }.tolerant(0.05)
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.ensureTap() }.tolerant(1)
         ensureTap()
     }
 
@@ -269,7 +269,7 @@ final class BatteryMonitor: ObservableObject {
         }, nil)?.takeRetainedValue() {
             CFRunLoopAddSource(CFRunLoopGetMain(), src, .defaultMode)
         }
-        Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in BatteryMonitor.shared.refresh(initial: false) }
+        Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in BatteryMonitor.shared.refresh(initial: false) }.tolerant(5)
     }
 
     func refresh(initial: Bool) {
@@ -317,19 +317,23 @@ final class Discretion: ObservableObject {
     var screen: () -> NSScreen? = { NSScreen.main }
 
     func start() {
-        Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { [weak self] _ in self?.check() }
+        // App switches and Space changes call check() right away; the timer only catches the rest.
+        Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.check() }.tolerant(0.5)
     }
 
     func check() {
         var h = false
         if hideInFullscreen, let screen = screen(), let front = NSWorkspace.shared.frontmostApplication,
-           isFullscreen(pid: front.processIdentifier, on: screen) {
-            if !onlyWhenMedia { h = true }
-            else if let np = np, np.isPlaying {
+           front.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            // Cheap tests first: the window list (an expensive WindowServer call) is only read
+            // when the answer could actually hide the island.
+            var candidate = !onlyWhenMedia
+            if onlyWhenMedia, let np = np, np.isPlaying {
                 let src = np.sourceBundle
                 let fb = front.bundleIdentifier ?? ""
-                h = src == fb || src.hasPrefix(fb) || fb.hasPrefix(src)
+                candidate = !fb.isEmpty && (src == fb || src.hasPrefix(fb) || fb.hasPrefix(src))
             }
+            h = candidate && isFullscreen(pid: front.processIdentifier, on: screen)
         }
         if h != hidden { hidden = h }
     }

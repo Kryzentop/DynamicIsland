@@ -3,7 +3,7 @@ import SwiftUI
 import ServiceManagement
 import UniformTypeIdentifiers
 
-// MARK: - Settings window (sidebar like System Settings, live preview of the island)
+// MARK: - Settings window (glass sidebar on a deep-blue background, live preview of the island)
 
 enum SettingsPage: String, CaseIterable, Identifiable {
     case general, themes, behavior, size, style, player, equalizer, animation
@@ -20,9 +20,9 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .player: return "Lecteur"
         case .equalizer: return "Égaliseur"
         case .animation: return "Animations"
-        case .music: return "Source musicale"
+        case .music: return "Musique"
         case .lock: return "Écran verrouillé"
-        case .hud: return "Volume et luminosité"
+        case .hud: return "Son et luminosité"
         case .battery: return "Batterie"
         case .shelf: return "Étagère"
         case .clipboard: return "Presse-papiers"
@@ -39,12 +39,12 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .size: return "rectangle.roundedtop.fill"
         case .style: return "paintbrush.fill"
         case .player: return "play.rectangle.fill"
-        case .equalizer: return "waveform"
+        case .equalizer: return "slider.vertical.3"
         case .animation: return "wand.and.stars"
-        case .music: return "music.note"
+        case .music: return "play.fill"
         case .lock: return "lock.fill"
-        case .hud: return "speaker.wave.2.fill"
-        case .battery: return "battery.75percent"
+        case .hud: return "sun.max.fill"
+        case .battery: return "bolt.fill"
         case .shelf: return "tray.full.fill"
         case .clipboard: return "doc.on.clipboard.fill"
         case .privacy: return "mic.fill"
@@ -52,36 +52,55 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .discretion: return "eye.slash.fill"
         }
     }
-    var tint: Color {
+    /// Extra words the search field matches.
+    var keywords: String {
         switch self {
-        case .general: return .gray
-        case .themes: return .pink
-        case .behavior: return .blue
-        case .size: return .indigo
-        case .style: return .purple
-        case .player: return .red
-        case .equalizer: return .orange
-        case .animation: return .teal
-        case .music: return Color(red: 0.98, green: 0.2, blue: 0.35)
-        case .lock: return .blue
-        case .hud: return .gray
-        case .battery: return .green
-        case .shelf: return .cyan
-        case .clipboard: return .brown
-        case .privacy: return .orange
-        case .airpods: return .gray
-        case .discretion: return .indigo
+        case .general: return "démarrage menu écran réinitialiser"
+        case .themes: return "thème export import sauvegarde json néon minimal"
+        case .behavior: return "survol clic délai vibration haptique onglet"
+        case .size: return "largeur hauteur arrondi notch"
+        case .style: return "couleur accent contour ombre fond"
+        case .player: return "pochette titre artiste boutons disposition"
+        case .equalizer: return "barres sub low mid pres air fréquence"
+        case .animation: return "ressort rebond flou vitesse"
+        case .music: return "source spotify music apple paroles lyrics"
+        case .lock: return "verrouillage paroles pochette verre glass"
+        case .hud: return "volume luminosité touches"
+        case .battery: return "recharge chargeur faible"
+        case .shelf: return "fichiers airdrop glisser"
+        case .clipboard: return "copier historique"
+        case .privacy: return "micro caméra point orange vert"
+        case .airpods: return "écouteurs bluetooth batterie"
+        case .discretion: return "plein écran capture partage"
         }
     }
     /// Pages whose settings change the look: they show the live preview on top.
     var showsPreview: Bool { [.themes, .size, .style, .player, .equalizer, .animation].contains(self) }
 
     static let groups: [(String, [SettingsPage])] = [
-        ("", [.general, .themes]),
-        ("Île", [.behavior, .size, .style, .player, .equalizer, .animation]),
-        ("Musique", [.music, .lock]),
-        ("Fonctions", [.hud, .battery, .shelf, .clipboard, .privacy, .airpods, .discretion]),
+        ("", [.general]),
+        ("Activités", [.music, .player, .equalizer, .hud, .battery, .airpods, .privacy]),
+        ("Notch", [.style, .size, .animation, .behavior]),
+        ("Outils", [.shelf, .clipboard]),
+        ("Verrouillage", [.lock, .discretion]),
+        ("App", [.themes]),
     ]
+}
+
+/// Deep navy → electric blue, with a soft glow: the backdrop of the whole window.
+struct SettingsBackdrop: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.05, green: 0.06, blue: 0.14), Color(red: 0.09, green: 0.13, blue: 0.36),
+                                    Color(red: 0.16, green: 0.27, blue: 0.78)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [Color(red: 0.35, green: 0.45, blue: 1).opacity(0.45), .clear],
+                           center: .bottomTrailing, startRadius: 20, endRadius: 520)
+            RadialGradient(colors: [Color(red: 0.45, green: 0.2, blue: 0.9).opacity(0.18), .clear],
+                           center: .topTrailing, startRadius: 10, endRadius: 420)
+        }
+        .ignoresSafeArea()
+    }
 }
 
 struct SettingsView: View {
@@ -89,42 +108,284 @@ struct SettingsView: View {
     @ObservedObject var np: NowPlaying
     let model: IslandModel
     var lockPreview: () -> Void = {}
-    @State private var page: SettingsPage? = .themes
+    var initialPage: SettingsPage = .general
+    @State private var page: SettingsPage = .general
+    @State private var search = ""
+
+    private var filteredGroups: [(String, [SettingsPage])] {
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return SettingsPage.groups }
+        return SettingsPage.groups.compactMap { g in
+            let pages = g.1.filter { ($0.title + " " + $0.keywords).lowercased().contains(q) }
+            return pages.isEmpty ? nil : (g.0, pages)
+        }
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $page) {
-                ForEach(SettingsPage.groups, id: \.0) { group in
-                    Section(group.0) {
-                        ForEach(group.1) { pg in
-                            Label {
-                                Text(pg.title)
-                            } icon: {
-                                Image(systemName: pg.symbol)
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(.white)
-                                    .frame(width: 22, height: 22)
-                                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(pg.tint.gradient))
-                            }
-                            .tag(pg)
+        ZStack {
+            backdrop
+            HStack(spacing: 0) {
+                sidebar
+                detail
+            }
+        }
+        .environment(\.colorScheme, .dark)
+        .frame(minWidth: 900, minHeight: 640)
+        .onAppear { page = initialPage }
+        .ignoresSafeArea()
+    }
+
+    @Environment(\.snapshot) private var snapshot
+
+    /// Glass: the desktop shows through, blurred (like macOS's own settings). Blue: the deep-blue gradient.
+    @ViewBuilder private var backdrop: some View {
+        if snapshot {
+            ZStack {
+                LinearGradient(colors: [Color(red: 0.2, green: 0.22, blue: 0.45), Color(red: 0.42, green: 0.25, blue: 0.5),
+                                        Color(red: 0.75, green: 0.42, blue: 0.45)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                Color.black.opacity(0.45)
+            }
+            .ignoresSafeArea()
+        } else if p.settingsStyle == "blue" {
+            SettingsBackdrop()
+        } else {
+            // Dark smoked glass: the desktop shows through blurred, but text stays readable even
+            // over a white window behind (the plain material alone turns light grey there).
+            ZStack {
+                VisualEffectBackground(material: .hudWindow, radius: 0)
+                LinearGradient(colors: [Color.black.opacity(p.settingsGlassDim + 0.08), Color.black.opacity(p.settingsGlassDim - 0.06)],
+                               startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Color(red: 0.25, green: 0.35, blue: 1).opacity(0.10), .clear],
+                               startPoint: .bottomTrailing, endPoint: .topLeading)
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    @ViewBuilder private var sidebarBackground: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        if p.settingsStyle == "blue" {
+            shape.fill(Color.black.opacity(0.28)).overlay(shape.strokeBorder(Color.white.opacity(0.07)))
+        } else {
+            shape.fill(Color.black.opacity(0.22))
+                .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.07), .white.opacity(0.02)],
+                                                   startPoint: .top, endPoint: .bottom)))
+                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.3), .white.opacity(0.06)],
+                                                           startPoint: .top, endPoint: .bottom)))
+        }
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Color.clear.frame(height: 40)   // room for the red/yellow/green buttons
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Rechercher", text: $search).textFieldStyle(.plain)
+                if !search.isEmpty {
+                    Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                        .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 11).padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.08)))
+            .padding(.horizontal, 12)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(filteredGroups, id: \.0) { group in
+                        if !group.0.isEmpty {
+                            Text(group.0)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(.white.opacity(0.45))
+                                .padding(.leading, 14).padding(.top, 12).padding(.bottom, 3)
                         }
+                        ForEach(group.1) { pg in row(pg) }
                     }
                 }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 14)
             }
-            .navigationSplitViewColumnWidth(min: 210, ideal: 230, max: 260)
-        } detail: {
-            let pg = page ?? .general
-            VStack(spacing: 0) {
-                if pg.showsPreview {
-                    IslandPreviewBox(np: np, p: p, metrics: model.metrics)
-                    Divider()
-                }
-                SettingsPageView(page: pg, p: p, np: np, model: model, lockPreview: lockPreview)
-                    .id(pg)
-            }
-            .navigationTitle(pg.title)
         }
-        .frame(minWidth: 880, minHeight: 640)
+        .frame(width: 228)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(sidebarBackground)
+        // Keep the list inside the rounded panel (it used to scroll past its bottom edge).
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+        .padding(.vertical, 8).padding(.leading, 8)
+    }
+
+    private func row(_ pg: SettingsPage) -> some View {
+        let selected = page == pg
+        return Button {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) { page = pg }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: pg.symbol)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(Color.white.opacity(selected ? 0.22 : 0.1)))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.12)))
+                Text(pg.title)
+                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                    .foregroundColor(.white.opacity(selected ? 1 : 0.85))
+                Spacer()
+            }
+            .padding(.horizontal, 8).padding(.vertical, 5)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(selected ? 0.13 : 0)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var detail: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: page.symbol).font(.system(size: 20, weight: .semibold))
+                Text(page.title).font(.system(size: 24, weight: .bold))
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 28).padding(.top, 38).padding(.bottom, 6)
+            if page.showsPreview {
+                IslandPreviewBox(np: np, p: p, metrics: model.metrics)
+            }
+            SettingsPageView(page: page, p: p, np: np, model: model, lockPreview: lockPreview)
+                .id(page)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+}
+
+// MARK: - Small custom controls
+
+/// Choose which app's music shows: Auto / Spotify / Music, as big tiles with the real app icons.
+struct SourcePicker: View {
+    @Binding var selection: String
+    private let items: [(id: String, name: String, bundle: String?, symbol: String)] = [
+        ("auto", "Auto", nil, "person.2.wave.2.fill"),
+        ("spotify", "Spotify", "com.spotify.client", "music.note"),
+        ("music", "Musique", "com.apple.Music", "music.note"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(items, id: \.id) { it in
+                let on = selection == it.id
+                Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selection = it.id } } label: {
+                    VStack(spacing: 8) {
+                        Text(it.name).font(.system(size: 12, weight: .semibold)).foregroundColor(.white.opacity(on ? 1 : 0.7))
+                        icon(it).frame(width: 40, height: 40)
+                        Circle().fill(Color.white.opacity(on ? 0.9 : 0)).frame(width: 5, height: 5)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(on ? 0.12 : 0.03)))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(on ? 0.35 : 0.06), lineWidth: on ? 1.5 : 1))
+                    .scaleEffect(on ? 1 : 0.97)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.black.opacity(0.45)))
+    }
+
+    @ViewBuilder private func icon(_ it: (id: String, name: String, bundle: String?, symbol: String)) -> some View {
+        if let b = it.bundle, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: b) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().scaledToFit()
+        } else {
+            Image(systemName: it.symbol).font(.system(size: 24, weight: .semibold)).foregroundColor(.white)
+        }
+    }
+}
+
+/// 5-point curve (SUB, LOW, MID, PRES, AIR) you drag with the mouse. It sets how strongly each
+/// part of the sound moves the equalizer bars — it does not change the sound itself.
+struct EQCurveEditor: View {
+    @ObservedObject var p: Prefs
+    @State private var dragging: Int? = nil
+    private let labels = ["SUB", "LOW", "MID", "PRES", "AIR"]
+    private let keys: [ReferenceWritableKeyPath<Prefs, Double>] = [\.eqSub, \.eqLow, \.eqMid, \.eqPres, \.eqAir]
+    private let range = 0.25...2.0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height - 22
+            let xs = (0..<5).map { 22 + CGFloat($0) * (w - 44) / 4 }
+            let ys = keys.map { y(p[keyPath: $0], h) }
+            let pts = zip(xs, ys).map { CGPoint(x: $0, y: $1) }
+            ZStack(alignment: .topLeading) {
+                ForEach(0..<5, id: \.self) { i in
+                    Path { $0.move(to: CGPoint(x: xs[i], y: 6)); $0.addLine(to: CGPoint(x: xs[i], y: h)) }
+                        .stroke(Color.white.opacity(0.13), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                }
+                Path { $0.move(to: CGPoint(x: 8, y: y(1, h))); $0.addLine(to: CGPoint(x: w - 8, y: y(1, h))) }
+                    .stroke(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                Self.smooth(pts, extendTo: w).applying(.identity)
+                    .stroke(LinearGradient(colors: [Color(red: 0.2, green: 0.6, blue: 1), Color(red: 0.4, green: 1, blue: 0.75)],
+                                           startPoint: .leading, endPoint: .trailing),
+                            style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                    .shadow(color: Color(red: 0.3, green: 0.9, blue: 1).opacity(0.7), radius: 8)
+                ForEach(0..<5, id: \.self) { i in
+                    ZStack {
+                        Circle().fill(Color(red: 0.55, green: 1, blue: 0.7)).frame(width: 15, height: 15)
+                        Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 2).frame(width: 15, height: 15)
+                    }
+                    .shadow(color: Color(red: 0.4, green: 1, blue: 0.7).opacity(0.8), radius: dragging == i ? 10 : 5)
+                    .scaleEffect(dragging == i ? 1.3 : 1)
+                    .position(pts[i])
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { v in
+                            dragging = i
+                            p[keyPath: keys[i]] = value(at: v.location.y, h)
+                        }
+                        .onEnded { _ in withAnimation(.spring(response: 0.3)) { dragging = nil } })
+                    if dragging == i {
+                        Text(db(p[keyPath: keys[i]]))
+                            .font(.system(size: 11, weight: .bold).monospacedDigit())
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Capsule().fill(Color.black.opacity(0.6)))
+                            .position(x: pts[i].x, y: max(10, pts[i].y - 22))
+                    }
+                    Text(labels[i])
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.55))
+                        .position(x: xs[i], y: h + 14)
+                }
+            }
+            .animation(.spring(response: 0.25, dampingFraction: 0.85), value: dragging)
+        }
+        .frame(height: 210)
+    }
+
+    private func y(_ g: Double, _ h: CGFloat) -> CGFloat {
+        let u = (log2(g) - log2(range.lowerBound)) / (log2(range.upperBound) - log2(range.lowerBound))
+        return 14 + (1 - CGFloat(u)) * (h - 28)
+    }
+    private func value(at y: CGFloat, _ h: CGFloat) -> Double {
+        let u = 1 - Double(min(max((y - 14) / (h - 28), 0), 1))
+        let g = pow(2, log2(range.lowerBound) + u * (log2(range.upperBound) - log2(range.lowerBound)))
+        return abs(g - 1) < 0.06 ? 1 : (g * 100).rounded() / 100
+    }
+    private func db(_ g: Double) -> String { String(format: "%+.0f dB", 20 * log10(g)) }
+
+    /// Smooth curve through the points (Catmull-Rom), extended flat to both edges.
+    static func smooth(_ p: [CGPoint], extendTo w: CGFloat) -> Path {
+        var path = Path()
+        guard p.count > 1 else { return path }
+        let all = [CGPoint(x: 8, y: p[0].y)] + p + [CGPoint(x: w - 8, y: p[p.count - 1].y)]
+        path.move(to: all[0])
+        for i in 0..<(all.count - 1) {
+            let p0 = all[max(0, i - 1)], p1 = all[i], p2 = all[i + 1], p3 = all[min(all.count - 1, i + 2)]
+            let c1 = CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6)
+            let c2 = CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6)
+            path.addCurve(to: p2, control1: c1, control2: c2)
+        }
+        return path
     }
 }
 
@@ -156,7 +417,7 @@ struct IslandPreviewBox: View {
                     .scaleEffect(min(1, 600 / max(1, model.geometry.totalWidth + 40)), anchor: .top)
                     .allowsHitTesting(state == "open")
             }
-            .frame(height: 230)
+            .frame(height: 230, alignment: .top)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.1)))
 
@@ -191,18 +452,25 @@ struct IslandPreviewBox: View {
 
 // MARK: - Pages
 
+/// Own tiny view: the meter publishes up to 30 times a second, and observing it from the whole
+/// page made every settings page redraw constantly (≈40 % CPU while the window was open).
+struct MeterStatusRow: View {
+    @ObservedObject private var meter = AudioMeter.shared
+    var body: some View { LabeledContent("État", value: meter.status) }
+}
+
 struct SettingsPageView: View {
     let page: SettingsPage
     @ObservedObject var p: Prefs
     @ObservedObject var np: NowPlaying
     let model: IslandModel
     var lockPreview: () -> Void
-    @ObservedObject var meter = AudioMeter.shared
     @ObservedObject var hud = SystemHUD.shared
     @ObservedObject var shelf = ShelfStore.shared
     @ObservedObject var clip = ClipboardHistory.shared
     @ObservedObject var pods = AirPodsMonitor.shared
     @ObservedObject var battery = BatteryMonitor.shared
+    @ObservedObject var lyrics = LyricsStore.shared
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var confirmReset = false
     @State private var importMessage: String? = nil
@@ -234,6 +502,7 @@ struct SettingsPageView: View {
             }
         }
         .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
     }
 
     private func resetButton(_ keys: [String]) -> some View {
@@ -253,6 +522,23 @@ struct SettingsPageView: View {
 
     @ViewBuilder private var general: some View {
         Section {
+            HStack(spacing: 14) {
+                Text(initials)
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+                    .frame(width: 58, height: 58)
+                    .background(Circle().fill(LinearGradient(colors: [Color(red: 0.35, green: 0.5, blue: 1), Color(red: 0.6, green: 0.3, blue: 0.95)],
+                                                             startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.3), lineWidth: 2))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(NSFullUserName()).font(.system(size: 16, weight: .semibold))
+                    Text("Dynamic Island · fait maison").font(.system(size: 12)).foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .padding(.vertical, 4)
+        }
+        Section {
             Toggle("Ouvrir au démarrage du Mac", isOn: $launchAtLogin)
                 .onChange(of: launchAtLogin) { on in
                     do {
@@ -262,6 +548,15 @@ struct SettingsPageView: View {
                     if real != launchAtLogin { launchAtLogin = real }
                 }
             Toggle("Icône dans la barre des menus", isOn: $p.showMenuBarIcon)
+            Picker("Fond des réglages", selection: $p.settingsStyle) {
+                Text("Verre (transparent)").tag("glass")
+                Text("Bleu").tag("blue")
+            }
+            .pickerStyle(.segmented)
+            if p.settingsStyle == "glass" {
+                SliderRow(title: "Opacité du verre", value: $p.settingsGlassDim, range: 0.15...0.8, step: 0.05,
+                          format: { String(format: "%.0f %%", $0 * 100) })
+            }
             if !p.showMenuBarIcon {
                 Text("Pour rouvrir ces réglages : clic droit sur l'île → Réglages…, ou relance l'app.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -284,6 +579,12 @@ struct SettingsPageView: View {
         .confirmationDialog("Remettre tous les réglages par défaut ?", isPresented: $confirmReset) {
             Button("Tout réinitialiser", role: .destructive) { withAnimation(p.spring) { p.resetAll() } }
         }
+    }
+
+    private var initials: String {
+        let parts = NSFullUserName().split(separator: " ").prefix(2)
+        let s = parts.compactMap { $0.first }.map(String.init).joined()
+        return s.isEmpty ? "🙂" : s.uppercased()
     }
 
     // MARK: Thèmes
@@ -362,6 +663,7 @@ struct SettingsPageView: View {
                 Text("Musique").tag("music")
                 if p.shelfEnabled { Text("Étagère").tag("shelf") }
                 if p.clipboardEnabled { Text("Presse-papiers").tag("clipboard") }
+                Text("Minuteur").tag("timer")
                 Text("Le dernier utilisé").tag("last")
             }
         }
@@ -471,7 +773,7 @@ struct SettingsPageView: View {
                 Text("Animation simple").tag("bars")
                 Text("Masqué").tag("none")
             }
-            if p.eqStyle == "audio" { LabeledContent("État", value: meter.status) }
+            if p.eqStyle == "audio" { MeterStatusRow() }
         }
         if p.eqStyle != "none" {
             Section("Forme") {
@@ -479,6 +781,24 @@ struct SettingsPageView: View {
                           format: { String(format: "%.0f", $0) })
                 SliderRow(title: "Épaisseur des barres", value: $p.eqBarWidth, range: 2...5, step: 0.5,
                           format: { String(format: "%.1f pt", $0) })
+            }
+            if p.eqStyle == "audio" {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Réglage par fréquence").font(.system(size: 13, weight: .semibold))
+                            Spacer()
+                            Button("Remettre à plat") {
+                                withAnimation(.spring(response: 0.4)) { p.reset(["eqSub", "eqLow", "eqMid", "eqPres", "eqAir"]) }
+                            }
+                            .controlSize(.small)
+                        }
+                        EQCurveEditor(p: p)
+                        Text("Glisse les points : plus haut = cette partie du son fait plus bouger les barres. Ça ne change pas le son.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
             }
             Section("Couleur") {
                 Picker("Couleur", selection: $p.eqColorMode) {
@@ -492,7 +812,7 @@ struct SettingsPageView: View {
                 }
             }
         }
-        resetButton(["eqStyle", "eqBarCount", "eqBarWidth", "eqColorMode", "eqCustomColor"])
+        resetButton(["eqStyle", "eqSub", "eqLow", "eqMid", "eqPres", "eqAir", "eqBarCount", "eqBarWidth", "eqColorMode", "eqCustomColor"])
     }
 
     // MARK: Animations
@@ -520,18 +840,37 @@ struct SettingsPageView: View {
     // MARK: Musique
 
     @ViewBuilder private var music: some View {
-        Section("Source") {
-            Picker("Lire la musique depuis", selection: $p.source) {
-                Text("Toutes les apps (recommandé)").tag("auto")
-                Text("Music et Spotify seulement (AppleScript)").tag("applescript")
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Source").font(.system(size: 13, weight: .semibold))
+                SourcePicker(selection: $p.appFilter)
+                Text("« Auto » montre l'app qui joue de la musique. Choisis Spotify ou Musique pour n'afficher que celle-là.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            LabeledContent("Source active", value: np.backend)
+            .padding(.vertical, 4)
+        }
+        Section("En cours") {
             if np.hasTrack {
-                LabeledContent("En cours", value: "\(np.title) — \(np.artist)")
+                LabeledContent("Morceau", value: "\(np.title) — \(np.artist)")
                 LabeledContent("App", value: np.sourceName)
             } else {
-                LabeledContent("En cours", value: "Rien")
+                LabeledContent("Morceau", value: "Rien")
             }
+        }
+        Section("Paroles") {
+            Toggle("Paroles synchronisées (lecteur agrandi)", isOn: $p.lockLyrics)
+            if p.lockLyrics {
+                LabeledContent("Morceau actuel", value: lyrics.status)
+            }
+            Text("Les paroles viennent de lrclib.net (base gratuite). Seuls le titre, l'artiste, l'album et la durée du morceau y sont envoyés.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        Section("Avancé") {
+            Picker("Lire la musique avec", selection: $p.source) {
+                Text("Toutes les apps (recommandé)").tag("auto")
+                Text("AppleScript (Music et Spotify)").tag("applescript")
+            }
+            LabeledContent("Méthode active", value: np.backend)
         }
     }
 
@@ -542,6 +881,16 @@ struct SettingsPageView: View {
             Toggle("Afficher le lecteur sur l'écran verrouillé", isOn: $p.lockWidget)
             Text("Apparaît quand tu verrouilles le Mac et qu'une musique joue.")
                 .font(.caption).foregroundStyle(.secondary)
+        }
+        Section("Disposition") {
+            Picker("Disposition", selection: $p.lockLayout) {
+                Text("Grande pochette + paroles").tag("big")
+                Text("Carte large").tag("card")
+            }
+            .pickerStyle(.segmented)
+            if p.lockLayout == "big" {
+                Toggle("Paroles (bouton dans le lecteur agrandi)", isOn: $p.lockLyrics)
+            }
         }
         Section("Style") {
             Picker("Fond", selection: $p.lockStyle) {
@@ -554,12 +903,14 @@ struct SettingsPageView: View {
         }
         Section("Taille et position") {
             SliderRow(title: "Taille", value: $p.lockScale, range: 0.7...1.2, step: 0.01, format: percent)
-            SliderRow(title: "Largeur", value: $p.lockWidth, range: 400...760)
+            if p.lockLayout == "card" {
+                SliderRow(title: "Largeur", value: $p.lockWidth, range: 400...760)
+            }
             SliderRow(title: "Hauteur au-dessus du profil (+ = plus haut)", value: $p.lockOffset, range: -150...400,
                       format: { String(format: "%+.0f pt", $0) })
             Button("Aperçu sur le bureau (6 s)") { lockPreview() }
         }
-        resetButton(["lockWidget", "lockStyle", "lockShowArtwork", "lockShowWave", "lockScale", "lockWidth", "lockOffset"])
+        resetButton(["lockWidget", "lockLayout", "lockLyrics", "lockStyle", "lockShowArtwork", "lockShowWave", "lockScale", "lockWidth", "lockOffset"])
     }
 
     // MARK: Volume et luminosité

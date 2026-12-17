@@ -26,6 +26,7 @@ final class Prefs: ObservableObject {
         "hideFullscreen": true, "fullscreenOnlyMedia": false, "hideFromCapture": false,
         "shelfEnabled": true, "shelfOpenOnDrag": true,
         "privacyEnabled": true, "clipboardEnabled": true, "airpodsEnabled": true,
+        "appFilter": "auto", "settingsStyle": "glass", "settingsGlassDim": 0.5, "lockLayout": "big", "lockLyrics": true, "eqSub": 1.0, "eqLow": 1.0, "eqMid": 1.0, "eqPres": 1.0, "eqAir": 1.0,
         "islandColor": "#000000", "outlineColor": "#FFFFFF", "outlineWidth": 1.0, "outlineOpacity": 0.14, "shadowRadius": 18.0, "shadowOpacity": 0.55, "closedRadius": 11.0, "artworkSize": 58.0, "artworkCorner": 14.0, "compactArtworkCorner": 6.0, "titleSize": 15.0, "artistSize": 13.0, "controlsScale": 1.0, "compactLayout": "artLeft", "eqBarCount": 4.0, "eqBarWidth": 3.0, "eqColorMode": "accent", "eqCustomColor": "#FFFFFF", "defaultTab": "music", "hudStyle": "bar", "hudDuration": 1.6, "hudSteps": 16.0, "hudColorMode": "white", "batteryInHeader": true, "chargeDuration": 3.2, "clipboardLimit": 12.0, "privacyDotPersistent": true, "airpodsDuration": 4.5, "lockShowArtwork": true, "lockShowWave": true,
     ]
 
@@ -75,6 +76,16 @@ final class Prefs: ObservableObject {
     @Published var privacyEnabled = true { didSet { d.set(privacyEnabled, forKey: "privacyEnabled") } }
     @Published var clipboardEnabled = true { didSet { d.set(clipboardEnabled, forKey: "clipboardEnabled") } }
     @Published var airpodsEnabled = true { didSet { d.set(airpodsEnabled, forKey: "airpodsEnabled") } }
+    @Published var settingsStyle = "glass" { didSet { d.set(settingsStyle, forKey: "settingsStyle") } }
+    @Published var settingsGlassDim = 0.5 { didSet { d.set(settingsGlassDim, forKey: "settingsGlassDim") } }
+    @Published var appFilter = "auto" { didSet { d.set(appFilter, forKey: "appFilter") } }
+    @Published var lockLayout = "big" { didSet { d.set(lockLayout, forKey: "lockLayout") } }
+    @Published var lockLyrics = true { didSet { d.set(lockLyrics, forKey: "lockLyrics") } }
+    @Published var eqSub = 1.0 { didSet { d.set(eqSub, forKey: "eqSub") } }
+    @Published var eqLow = 1.0 { didSet { d.set(eqLow, forKey: "eqLow") } }
+    @Published var eqMid = 1.0 { didSet { d.set(eqMid, forKey: "eqMid") } }
+    @Published var eqPres = 1.0 { didSet { d.set(eqPres, forKey: "eqPres") } }
+    @Published var eqAir = 1.0 { didSet { d.set(eqAir, forKey: "eqAir") } }
     @Published var islandColor = "#000000" { didSet { d.set(islandColor, forKey: "islandColor") } }
     @Published var outlineColor = "#FFFFFF" { didSet { d.set(outlineColor, forKey: "outlineColor") } }
     @Published var outlineWidth = 1.0 { didSet { d.set(outlineWidth, forKey: "outlineWidth") } }
@@ -162,6 +173,16 @@ final class Prefs: ObservableObject {
         privacyEnabled = d.bool(forKey: "privacyEnabled")
         clipboardEnabled = d.bool(forKey: "clipboardEnabled")
         airpodsEnabled = d.bool(forKey: "airpodsEnabled")
+        appFilter = d.string(forKey: "appFilter") ?? "auto"
+        settingsStyle = d.string(forKey: "settingsStyle") ?? "glass"
+        settingsGlassDim = d.double(forKey: "settingsGlassDim")
+        lockLayout = d.string(forKey: "lockLayout") ?? "big"
+        lockLyrics = d.bool(forKey: "lockLyrics")
+        eqSub = d.double(forKey: "eqSub")
+        eqLow = d.double(forKey: "eqLow")
+        eqMid = d.double(forKey: "eqMid")
+        eqPres = d.double(forKey: "eqPres")
+        eqAir = d.double(forKey: "eqAir")
         islandColor = d.string(forKey: "islandColor") ?? "#000000"
         outlineColor = d.string(forKey: "outlineColor") ?? "#FFFFFF"
         outlineWidth = d.double(forKey: "outlineWidth")
@@ -208,7 +229,7 @@ final class Prefs: ObservableObject {
     /// Keys that make up the look of the island (what a theme changes).
     static let lookKeys = ["expandedWidth", "expandedHeight", "cornerRadius", "closedRadius", "liveExtraWidth",
         "shadow", "shadowRadius", "shadowOpacity", "outline", "outlineColor", "outlineWidth", "outlineOpacity",
-        "islandColor", "accentMode", "customAccent", "eqStyle", "eqBarCount", "eqBarWidth", "eqColorMode", "eqCustomColor",
+        "islandColor", "accentMode", "customAccent", "eqStyle", "eqSub", "eqLow", "eqMid", "eqPres", "eqAir", "eqBarCount", "eqBarWidth", "eqColorMode", "eqCustomColor",
         "artworkSize", "artworkCorner", "compactArtworkCorner", "titleSize", "artistSize", "controlsScale",
         "compactLayout", "showSourceIcon", "showTimes", "springResponse", "springDamping", "blurTransitions"]
 
@@ -257,6 +278,7 @@ final class Prefs: ObservableObject {
         return n
     }
 
+    var eqGains: [Double] { [eqSub, eqLow, eqMid, eqPres, eqAir] }
     var spring: Animation { .spring(response: springResponse, dampingFraction: springDamping) }
 }
 
@@ -359,6 +381,15 @@ final class NowPlaying: ObservableObject {
     @Published var sourceIcon: NSImage? = nil
     @Published var backend = "Démarrage…"
     @Published var trackChanges = 0
+    /// When `position` was last set: the live position is position + time since then while playing.
+    @Published var positionDate = Date()
+    @Published var favorited: Bool? = nil
+    /// "auto" shows any app; "spotify" / "music" show only that app.
+    var appFilter = "auto" { didSet { if appFilter != oldValue { trackKey = ""; clearTrack(now: true) } } }
+
+    var livePosition: Double {
+        isPlaying ? position + Date().timeIntervalSince(positionDate) : position
+    }
 
     private var mode = "auto"
     private var bridge: Process?
@@ -465,7 +496,7 @@ final class NowPlaying: ObservableObject {
     private func startAppleScript() {
         stopAll()
         backend = "AppleScript (Music et Spotify)"
-        asTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in self?.pollAppleScript() }
+        asTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in self?.pollAppleScript() }.tolerant(0.2)
         pollAppleScript()
     }
 
@@ -540,6 +571,9 @@ final class NowPlaying: ObservableObject {
 
     private func apply(title: String, artist: String, album: String, playing: Bool,
                        position: Double, duration: Double, bundle: String) {
+        if appFilter == "spotify" && bundle != "com.spotify.client" { clearTrack(now: true); return }
+        if appFilter == "music" && bundle != "com.apple.Music" { clearTrack(now: true); return }
+        clearWork?.cancel(); clearWork = nil
         let key = title + "|" + artist
         if key != trackKey {
             if !trackKey.isEmpty { trackChanges += 1 }
@@ -551,6 +585,7 @@ final class NowPlaying: ObservableObject {
         if self.album != album { self.album = album }
         if isPlaying != playing { isPlaying = playing }
         self.position = position
+        positionDate = Date()
         if self.duration != duration { self.duration = duration }
         if bundle != sourceBundle {
             sourceBundle = bundle
@@ -561,9 +596,27 @@ final class NowPlaying: ObservableObject {
         }
     }
 
-    private func clearTrack() {
-        if hasTrack { hasTrack = false }
-        if isPlaying { isPlaying = false }
+    private var clearWork: DispatchWorkItem?
+
+    /// Between two songs the player briefly reports "nothing playing": wait 2 s before hiding,
+    /// so the island and lock-screen player don't vanish and come back on every track change.
+    private func clearTrack(now: Bool = false) {
+        let clear = { [weak self] in
+            guard let self = self else { return }
+            self.clearWork = nil
+            if self.hasTrack { self.hasTrack = false }
+            if self.isPlaying { self.isPlaying = false }
+        }
+        if now {
+            DispatchQueue.main.async { self.clearWork?.cancel(); clear() }
+            return
+        }
+        DispatchQueue.main.async {
+            guard self.clearWork == nil, self.hasTrack || self.isPlaying else { return }
+            let w = DispatchWorkItem(block: clear)
+            self.clearWork = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: w)
+        }
     }
 
     private func setArtwork(_ img: NSImage?) {
@@ -582,8 +635,27 @@ final class NowPlaying: ObservableObject {
     func previous() { send("prev", as: "previous track") }
     func seek(to t: Double) {
         position = t
+        positionDate = Date()
         send("seek \(t)", as: "set player position to \(t)")
     }
+    /// Apple Music only: reads whether the current song is a favourite.
+    func refreshFavorite() {
+        guard sourceBundle == "com.apple.Music" else { favorited = nil; return }
+        DispatchQueue.global(qos: .utility).async {
+            let r = Self.osa("tell application \"Music\" to return favorited of current track")?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            DispatchQueue.main.async { self.favorited = r == "true" ? true : (r == "false" ? false : nil) }
+        }
+    }
+
+    func toggleFavorite() {
+        guard sourceBundle == "com.apple.Music", let f = favorited else { return }
+        favorited = !f
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = Self.osa("tell application \"Music\" to set favorited of current track to \(!f)")
+        }
+    }
+
     func openSourceApp() {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: sourceBundle) else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: .init())
@@ -853,6 +925,11 @@ struct EQBars: View {
     }
 }
 
+extension Timer {
+    /// Lets macOS fire the timer a bit late so it can group wake-ups with others (saves battery).
+    @discardableResult func tolerant(_ t: TimeInterval) -> Timer { tolerance = t; return self }
+}
+
 struct Artwork: View {
     var image: NSImage?
     var accent: Color
@@ -868,7 +945,36 @@ struct Artwork: View {
     }
 }
 
+/// Drop target + right-click menu. Left out when rendering README images (AppKit-backed, can't be drawn).
+struct IslandInteractions: ViewModifier {
+    @ObservedObject var model: IslandModel
+    @ObservedObject var p: Prefs
+    var enabled: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if enabled {
+            content
+                .onDrop(of: [.fileURL], isTargeted: $model.dropTargeted) { providers in
+                    guard p.shelfEnabled else { return false }
+                    ShelfStore.loadURLs(from: providers) { urls in
+                        withAnimation(p.spring) { ShelfStore.shared.add(urls); model.tab = "shelf" }
+                    }
+                    return true
+                }
+                .contextMenu {
+                    Button("Réglages…") { (NSApp.delegate as? AppDelegate)?.openSettings() }
+                    Button("Aperçu écran verrouillé") { (NSApp.delegate as? AppDelegate)?.lockScreen?.preview() }
+                    Divider()
+                    Button("Quitter Dynamic Island") { NSApp.terminate(nil) }
+                }
+        } else {
+            content
+        }
+    }
+}
+
 struct IslandView: View {
+    @Environment(\.snapshot) private var snapshot
     @ObservedObject var np: NowPlaying
     @ObservedObject var model: IslandModel
     @ObservedObject var p: Prefs
@@ -924,19 +1030,7 @@ struct IslandView: View {
                 .frame(width: g.bodyWidth, height: g.height, alignment: .top)
                 .clipShape(Rectangle())
         }
-        .onDrop(of: [.fileURL], isTargeted: $model.dropTargeted) { providers in
-            guard p.shelfEnabled else { return false }
-            ShelfStore.loadURLs(from: providers) { urls in
-                withAnimation(p.spring) { ShelfStore.shared.add(urls); model.tab = "shelf" }
-            }
-            return true
-        }
-        .contextMenu {
-            Button("Réglages…") { (NSApp.delegate as? AppDelegate)?.openSettings() }
-            Button("Aperçu écran verrouillé") { (NSApp.delegate as? AppDelegate)?.lockScreen?.preview() }
-            Divider()
-            Button("Quitter Dynamic Island") { NSApp.terminate(nil) }
-        }
+        .modifier(IslandInteractions(model: model, p: p, enabled: !snapshot))
         .opacity(hidden ? 0 : 1)
         .animation(p.spring, value: g)
         .animation(p.spring, value: model.presented)
@@ -1477,6 +1571,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 dlog("selftest theme \(arg) width=\(self.prefs.expandedWidth) outline=\(self.prefs.outline) eq=\(self.prefs.eqBarCount)")
             }
         }
+        // Debug hook: renders the README images into the folder given as object.
+        DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.render"),
+                                                            object: nil, queue: .main) { [weak self] n in
+            guard let self = self, let dir = n.object as? String else { return }
+            MainActor.assumeIsolated { Snapshots.render(app: self, to: dir) }
+        }
         // Debug hook: writes the state of the monitors to the log.
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.dump"),
                                                             object: nil, queue: .main) { [weak self] _ in
@@ -1497,11 +1597,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prefs.$screenChoice.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.relayout() } }.store(in: &bag)
         prefs.$showMenuBarIcon.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.updateStatusItem() } }.store(in: &bag)
         np.$trackChanges.dropFirst().sink { [weak self] _ in self?.model.peek() }.store(in: &bag)
+        prefs.$appFilter.sink { [weak self] f in self?.np.appFilter = f }.store(in: &bag)
+        prefs.$eqSub.combineLatest(prefs.$eqLow, prefs.$eqMid, prefs.$eqPres).combineLatest(prefs.$eqAir)
+            .sink { a, air in AudioMeter.shared.setCurve([a.0, a.1, a.2, a.3, air]) }.store(in: &bag)
+        LyricsStore.shared.attach(np: np, prefs: prefs)
         // Capture the sound only while music plays and the reactive equalizer is chosen.
-        np.$isPlaying.combineLatest(prefs.$eqStyle)
+        // …and not while the displays sleep: nobody sees the bars.
+        let ws = NSWorkspace.shared.notificationCenter
+        let screensAwake = ws.publisher(for: NSWorkspace.screensDidSleepNotification).map { _ in false }
+            .merge(with: ws.publisher(for: NSWorkspace.screensDidWakeNotification).map { _ in true })
+            .prepend(true)
+        np.$isPlaying.combineLatest(prefs.$eqStyle, screensAwake)
             .debounce(for: .seconds(0.4), scheduler: RunLoop.main)
-            .sink { playing, eq in
-                if playing && eq == "audio" { AudioMeter.shared.start() } else { AudioMeter.shared.stop() }
+            .sink { playing, eq, awake in
+                if playing && eq == "audio" && awake { AudioMeter.shared.start() } else { AudioMeter.shared.stop() }
             }.store(in: &bag)
 
         NotificationCenter.default.addObserver(self, selector: #selector(relayout),
@@ -1712,7 +1821,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
             w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
+            // An empty unified toolbar makes the title bar taller, so the red/yellow/green buttons sit
+            // inside the sidebar panel with some room (like Apple's own settings windows).
+            w.toolbar = NSToolbar(identifier: "settings")
             w.toolbarStyle = .unified
+            w.titlebarSeparatorStyle = .none
+            w.appearance = NSAppearance(named: .darkAqua)
+            w.isMovableByWindowBackground = true
+            w.isOpaque = false
+            w.backgroundColor = .clear   // the SwiftUI backdrop draws the glass (or the blue)
             w.title = "Réglages — Dynamic Island"
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: SettingsView(p: prefs, np: np, model: model, lockPreview: { [weak self] in self?.lockScreen?.preview() }))
@@ -1721,6 +1839,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
+        if let w = settingsWindow, let b = w.standardWindowButton(.closeButton), let sv = b.superview {
+            let r = sv.convert(b.frame, to: nil)
+            dlog("settings close button: x=\(Int(r.minX)) top=\(Int(w.frame.height - r.maxY)) size=\(Int(r.width))")
+        }
     }
 
     @objc func quit() { NSApp.terminate(nil) }
