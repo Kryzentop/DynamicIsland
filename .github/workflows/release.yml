@@ -1,0 +1,37 @@
+name: Release
+
+# Publishing a release on GitHub (Releases → Draft a new release → Publish) builds the app and
+# attaches "DynamicIsland.zip" to it. install.sh downloads that zip, so people don't need any tools.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach the app to"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest Xcode (Liquid Glass needs the macOS 26 SDK when available)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcrun swiftc --version
+      - name: Build Dynamic Island.app
+        env:
+          FORCE_ADHOC: "1"
+        run: APP_OUT="$PWD/out/Dynamic Island.app" zsh build.sh
+      - name: Zip
+        run: ditto -c -k --sequesterRsrc --keepParent "out/Dynamic Island.app" DynamicIsland.zip
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" DynamicIsland.zip --clobber --repo "$GITHUB_REPOSITORY"
