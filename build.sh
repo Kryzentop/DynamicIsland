@@ -2,7 +2,7 @@
 set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
 # Version shown in the app and compared by the updater. Releases pass it from the tag (v2.2.0 → 2.2.0).
-VERSION="${VERSION:-2.2.0}"
+VERSION="${VERSION:-2.3.0}"
 APP="${APP_OUT:-$HOME/Applications/Dynamic Island.app}"
 EXE="DynamicIsland"
 

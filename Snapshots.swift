@@ -63,6 +63,57 @@ enum Snapshots {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { dlog("snapshots written to \(dir)") }
     }
 
+    /// Test renders for every notched MacBook (approximate notch sizes in points for each scaled
+    /// resolution, from the physical notch and the panel density). Trigger: "selftest.matrix", object = folder.
+    static let models: [(String, CGFloat, CGFloat, CGFloat, CGFloat)] = [
+        ("air13-1024x665", 1024, 665, 130, 24), ("air13-1280x832", 1280, 832, 163, 28),
+        ("air13-1470x956", 1470, 956, 187, 32), ("air13-1710x1112", 1710, 1112, 218, 37),
+        ("air15-1440x932", 1440, 932, 163, 28), ("air15-1710x1107", 1710, 1107, 194, 33),
+        ("pro14-1147x745", 1147, 745, 140, 24), ("pro14-1512x982", 1512, 982, 185, 32),
+        ("pro14-1800x1169", 1800, 1169, 220, 38), ("pro16-1312x848", 1312, 848, 140, 24),
+        ("pro16-1728x1117", 1728, 1117, 185, 32), ("pro16-2056x1329", 2056, 1329, 220, 38),
+    ]
+
+    static func renderMatrix(app: AppDelegate, to dir: String) {
+        let out = URL(fileURLWithPath: dir, isDirectory: true)
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        let p = app.prefs
+        let demo = demoTrack()
+        let lyrics = LyricsStore()
+        lyrics.setLines(demoLyrics)
+        for (i, (name, w, h, nw, nh)) in models.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.6) {
+                let metrics = NotchMetrics(width: nw, height: nh, hasNotch: true)
+                for (suffix, open) in [("live", false), ("open", true)] {
+                    let mdl = IslandModel(np: demo, prefs: p)
+                    mdl.metrics = metrics
+                    mdl.expanded = open
+                    let ih: CGFloat = open ? 300 : 90
+                    let view = ZStack(alignment: .top) {
+                        Wallpaper()
+                        Rectangle().fill(Color.black.opacity(0.35)).frame(height: nh)
+                        IslandView(np: demo, model: mdl, p: p).frame(width: min(w, 900), height: ih)
+                        // Hardware notch outline, on top: nothing important may sit inside it.
+                        UnevenRoundedRectangle(bottomLeadingRadius: 8, bottomTrailingRadius: 8)
+                            .fill(Color.red.opacity(0.35)).frame(width: nw, height: nh)
+                    }
+                    .frame(width: min(w, 900), height: ih)
+                    .environment(\.snapshot, true)
+                    capture(view, size: NSSize(width: min(w, 900), height: ih), to: out.appendingPathComponent("\(name)-island-\(suffix).png"))
+                }
+                let st = LockScreenState()
+                st.visible = true; st.expanded = true; st.lyricsOn = true
+                let full = ZStack(alignment: .top) {
+                    LockFullRoot(np: demo, p: p, state: st, lyrics: lyrics, topInset: nh)
+                    Capsule().fill(Color.red.opacity(0.7)).frame(width: nw, height: nh)   // hardware notch
+                }
+                .environment(\.snapshot, true)
+                capture(full, size: NSSize(width: w, height: h), to: out.appendingPathComponent("\(name)-lock-full.png"), delay: 1.2)
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(models.count) * 0.6 + 2) { dlog("matrix written to \(dir)") }
+    }
+
     /// Puts the view in an off-screen window and copies its pixels (renders AppKit-backed controls too).
     private static var keep: [NSWindow] = []
     private static func capture<V: View>(_ view: V, size: NSSize, to url: URL, delay: Double = 0.8, titled: Bool = false) {

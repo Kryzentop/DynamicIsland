@@ -683,8 +683,16 @@ struct SettingsPageView: View {
 
     // MARK: Taille et forme
 
+    /// "185 × 32 pt · écran 1512 × 982", measured on the island's screen (works on every notched Mac).
+    private var detectedNotch: String {
+        let m = model.metrics
+        let scr = NotchMetrics.targetScreen(p).map { " · écran \(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? ""
+        return m.hasNotch ? "\(Int(m.width)) × \(Int(m.height)) pt\(scr)" : "aucune (île en pilule)\(scr)"
+    }
+
     @ViewBuilder private var size: some View {
         Section("Au repos") {
+            LabeledContent("Notch détectée", value: detectedNotch)
             SliderRow(title: "Ajuster la largeur du notch", value: $p.notchWidthOffset, range: -30...60,
                       format: { String(format: "%+.0f pt", $0) })
             SliderRow(title: "Ajuster la hauteur du notch", value: $p.notchHeightOffset, range: -6...12,

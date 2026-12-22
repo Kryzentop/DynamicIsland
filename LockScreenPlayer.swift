@@ -501,6 +501,8 @@ struct LockFullRoot: View {
     @ObservedObject var p: Prefs
     @ObservedObject var state: LockScreenState
     @ObservedObject var lyrics: LyricsStore = .shared
+    /// Notch / menu-bar height of the lock screen; nil = read from the screen (set for test renders).
+    var topInset: CGFloat? = nil
     @Environment(\.snapshot) private var snapshot
     @State private var dragFrac: Double? = nil
     @State private var playingShown = true
@@ -512,11 +514,13 @@ struct LockFullRoot: View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             // Clock just under the notch; the player (and lyrics) centered in the space left below it.
-            let notch = max(NSScreen.screens.first?.safeAreaInsets.top ?? 0, 24)
-            let clockTop = notch + 44   // well clear of the notch
-            let clockH: CGFloat = 112
-            let areaTop = clockTop + clockH + 22
-            let areaH = max(300, h - areaTop - 34)
+            let notch = topInset ?? (LockScreenController.lockScreen?.topInset ?? 24)
+            // Small screens (13" Air with "larger text", 1024×665…) get a tighter layout.
+            let compact = h < 760
+            let clockTop = notch + (compact ? 24 : 44)   // well clear of the notch
+            let clockH: CGFloat = compact ? 96 : 112
+            let areaTop = clockTop + clockH + (compact ? 10 : 22)
+            let areaH = max(300, h - areaTop - (compact ? 20 : 34))
             let controlsH: CGFloat = 262
             let side = max(170, min(areaH - controlsH, w * (showLyrics ? 0.28 : 0.40), 470))
             let lyricsW = min(w * 0.30, 460)
@@ -530,7 +534,7 @@ struct LockFullRoot: View {
                         .frame(width: w, height: h)
                         .position(x: w / 2, y: h / 2)
                         .transition(.opacity)
-                    clock.frame(height: clockH, alignment: .top)
+                    clock(compact: compact).frame(height: clockH, alignment: .top)
                         .position(x: w / 2, y: clockTop + clockH / 2).transition(.opacity)
                     player(side: side)
                         .frame(width: side)
@@ -573,14 +577,14 @@ struct LockFullRoot: View {
         withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { state.expanded = false }
     }
 
-    private var clock: some View {
+    private func clock(compact: Bool) -> some View {
         TimelineView(.everyMinute) { ctx in
             VStack(spacing: 0) {
                 Text(ctx.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Self.locale)).capitalized)
-                    .font(.system(size: 19, weight: .semibold))
+                    .font(.system(size: compact ? 16 : 19, weight: .semibold))
                     .foregroundColor(.white.opacity(0.75))
                 Text(ctx.date.formatted(.dateTime.hour().minute().locale(Self.locale)))
-                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .font(.system(size: compact ? 60 : 72, weight: .bold, design: .rounded))
                     .foregroundColor(.white.opacity(0.92))
             }
             .shadow(color: .black.opacity(0.2), radius: 10)
@@ -902,11 +906,20 @@ final class LockScreenController {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.updateKeepAwake() }
             .store(in: &bag)
+        // Resolution change, display plugged/unplugged, lid closed: follow the new screen.
+        NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in guard let self, self.state.visible else { return }; self.reposition() }
+            .store(in: &bag)
         LyricsStore.shared.$lines.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.reposition(animate: true) } }.store(in: &bag)
     }
 
+    /// The login window is shown on the primary display (the one with the menu bar).
+    static var lockScreen: NSScreen? { NSScreen.screens.first ?? NSScreen.main }
+
     private func reposition(animate: Bool = false) {
-        guard let screen = NSScreen.screens.first ?? NSScreen.main else { return }
+        guard let screen = Self.lockScreen else { return }
+        if state.expanded, fullPanel.frame != screen.frame { fullPanel.setFrame(screen.frame, display: true) }
         let f = screen.frame
         let big = prefs.lockLayout == "big"
         let colX = big ? f.minX + f.width * LockLayout.columnFraction(prefs) : f.midX
@@ -921,7 +934,7 @@ final class LockScreenController {
 
     private func setExpanded(_ e: Bool) {
         if e {
-            guard state.visible, let screen = NSScreen.screens.first ?? NSScreen.main else { state.expanded = false; return }
+            guard state.visible, let screen = Self.lockScreen else { state.expanded = false; return }
             fullPanel.setFrame(screen.frame, display: true)
             fullPanel.orderFrontRegardless()
             LockSpace.add(fullPanel)

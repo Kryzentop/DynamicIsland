@@ -312,9 +312,26 @@ struct NotchMetrics: Equatable {
         return .init(width: 190, height: menuBar > 0 ? menuBar : 32, hasNotch: false)
     }
 
+    /// Screen for the island. "notch": the screen with a notch (every notched Mac: Air 13"/15",
+    /// Pro 14"/16", any scaling). If the notch is hidden (a 16:10 "below the notch" resolution) or
+    /// the lid is open next to an external main display, the built-in screen is still preferred;
+    /// with the lid closed it falls back to the main display.
     static func targetScreen(_ p: Prefs) -> NSScreen? {
         if p.screenChoice == "main" { return NSScreen.screens.first ?? NSScreen.main }
-        return NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main
+        return NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 })
+            ?? NSScreen.screens.first(where: { $0.isBuiltIn })
+            ?? NSScreen.screens.first ?? NSScreen.main
+    }
+}
+
+extension NSScreen {
+    var displayID: CGDirectDisplayID? { deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID }
+    var isBuiltIn: Bool { displayID.map { CGDisplayIsBuiltin($0) != 0 } ?? false }
+    /// Height of the notch / menu bar at the top of this screen (24 pt minimum).
+    var topInset: CGFloat {
+        let notch = safeAreaInsets.top
+        if notch > 0 { return notch }
+        return max(24, frame.maxY - visibleFrame.maxY)
     }
 }
 
@@ -780,11 +797,22 @@ final class IslandModel: ObservableObject {
     var live: Bool { np.hasTrack && (np.isPlaying || prefs.showWhenPaused) }
     var notchHeight: CGFloat { max(18, metrics.height + prefs.notchHeightOffset) }
 
+    /// Narrowest open island whose top row (tabs on the left, battery on the right) stays clear of
+    /// the hardware notch, whatever its size (≈130 pt on a 13" Air with large text, ≈220 pt on a 16" Pro
+    /// with "more space").
+    var openMinWidth: CGFloat {
+        let tabs = CGFloat(2 + (prefs.shelfEnabled ? 1 : 0) + (prefs.clipboardEnabled ? 1 : 0))
+        let left = 22 + tabs * 28 + (tabs - 1) * 4 + 10
+        let right: CGFloat = 22 + 78
+        return notchWidth + 2 * max(left, right)
+    }
+
     var geometry: IslandGeometry {
         let w = max(80, metrics.width + prefs.notchWidthOffset)
         let h = notchHeight
+        let openW = max(w + 100, prefs.expandedWidth, openMinWidth)
         if presented && (showingShelf || showingClipboard || showingTimer) {
-            return .init(bodyWidth: max(w + 100, prefs.expandedWidth), height: h + 104,
+            return .init(bodyWidth: openW, height: h + 104,
                          ear: 12, bottomRadius: min(prefs.cornerRadius, 30))
         }
         if activity == "airpods" {
@@ -795,10 +823,10 @@ final class IslandModel: ObservableObject {
         }
         if presented {
             if np.hasTrack {
-                return .init(bodyWidth: max(w + 100, prefs.expandedWidth), height: h + prefs.expandedHeight,
+                return .init(bodyWidth: openW, height: h + prefs.expandedHeight,
                              ear: 12, bottomRadius: prefs.cornerRadius)
             }
-            return .init(bodyWidth: max(w + 100, 340), height: h + 62, ear: 12, bottomRadius: min(prefs.cornerRadius, 26))
+            return .init(bodyWidth: max(w + 100, 340, openMinWidth), height: h + 62, ear: 12, bottomRadius: min(prefs.cornerRadius, 26))
         }
         if live { return .init(bodyWidth: w + prefs.liveExtraWidth + (privacyDot ? 16 : 0), height: h, ear: 6, bottomRadius: prefs.closedRadius) }
         if focusTimer.isActive { return .init(bodyWidth: w + 150 + (privacyDot ? 16 : 0), height: h, ear: 6, bottomRadius: prefs.closedRadius) }
@@ -1587,6 +1615,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated { Snapshots.render(app: self, to: dir) }
         }
         // Debug hook: writes the state of the monitors to the log.
+        DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.matrix"),
+                                                            object: nil, queue: .main) { [weak self] n in
+            guard let self, let dir = n.object as? String else { return }
+            MainActor.assumeIsolated { Snapshots.renderMatrix(app: self, to: dir) }
+        }
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.edgar.dynamicisland.selftest.dump"),
                                                             object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
@@ -1761,6 +1794,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func installMouseMonitors() {
+        // Double-click on the notch opens Calendar.
+        if let l = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] e in
+            if e.clickCount == 2 { self?.openCalendarIfOnNotch() }
+            return e
+        }) {
+            monitors.append(l)
+        }
         let dragMask: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp, .leftMouseDragged]
         if let g = NSEvent.addGlobalMonitorForEvents(matching: dragMask, handler: { [weak self] e in self?.trackFileDrag(e) }) {
             monitors.append(g)
@@ -1772,6 +1812,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let l = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] e in self?.trackMouse(); return e }) {
             monitors.append(l)
         }
+    }
+
+    /// Opens Calendar when the pointer is on the notch itself (not the rest of the open island).
+    func openCalendarIfOnNotch() {
+        guard let screen = NotchMetrics.targetScreen(prefs) else { return }
+        let f = screen.frame
+        let w = model.notchWidth, h = model.notchHeight
+        // One extra point so the very top edge of the screen counts.
+        let notch = NSRect(x: f.midX - w / 2, y: f.maxY - h, width: w, height: h + 1)
+        guard notch.contains(NSEvent.mouseLocation),
+              let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: .init())
     }
 
     /// True while the left button is held and the drag pasteboard holds files from a new drag.

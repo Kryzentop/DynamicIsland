@@ -99,6 +99,8 @@ That's it: it downloads the app, puts **Dynamic Island** in your Applications fo
 
 Requires macOS 14.2 or newer on an Apple Silicon Mac (every Mac with a notch is one).
 
+Works on **every MacBook with a notch** — MacBook Air 13" and 15" (M2 and later), MacBook Pro 14" and 16" (2021 and later) — at any display scaling: the island measures the real notch of your screen (Settings → Taille shows it) and the open island always keeps its buttons clear of it. With an external display as main screen it stays on the built-in one; with the lid closed it moves to the main display.
+
 ### Option 1 — Homebrew
 
 ```bash
